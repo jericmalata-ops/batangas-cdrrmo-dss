@@ -1,1629 +1,2352 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Batangas City CDRRMO — Integrated Decision Support System with AI Analytics</title>
-<style>
-  :root {
-    --bg-app: #f1f5f9;
-    --bg-card: #ffffff;
-    --bg-subtle: #f8fafc;
-    --border: #cbd5e1;
-    --border-light: #e2e8f0;
-    --text-main: #0f172a;
-    --text-muted: #475569;
-    --text-light: #64748b;
-    --primary: #1e3a8a;
-    --primary-hover: #172554;
-    --accent: #2563eb;
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BATANGAS CITY CDRRMO — Integrated Decision Support System with AI Analytics (IDSS-AI)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Leaflet.js Interactive Map Library -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <style>
+    :root {
+      --bg-canvas: #08101c;
+      --bg-panel: #0f1928;
+      --bg-subcard: #132136;
+      --bg-input: #0b1422;
+      --bg-hover: #182942;
+      --border: #1c2d45;
+      --border-strong: #294061;
 
-    /* Severity Colors (Accessible High Contrast) */
-    --sev-low-bg: #dcfce7;
-    --sev-low-border: #16a34a;
-    --sev-low-text: #14532d;
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
 
-    --sev-mod-bg: #fef9c3;
-    --sev-mod-border: #ca8a04;
-    --sev-mod-text: #713f12;
+      --cyan: #2dd4bf;
+      --cyan-dark: #0d9488;
+      --cyan-bg: rgba(45, 212, 191, 0.14);
+      --blue: #38bdf8;
+      --blue-bg: rgba(56, 189, 248, 0.14);
 
-    --sev-high-bg: #ffedd5;
-    --sev-high-border: #ea580c;
-    --sev-high-text: #7c2d12;
+      --green: #10b981;
+      --green-bg: rgba(16, 185, 129, 0.16);
+      --green-border: rgba(16, 185, 129, 0.35);
 
-    --sev-crit-bg: #fee2e2;
-    --sev-crit-border: #dc2626;
-    --sev-crit-text: #7f1d1d;
+      --yellow: #eab308;
+      --yellow-bg: rgba(234, 179, 8, 0.16);
+      --yellow-border: rgba(234, 179, 8, 0.35);
 
-    --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
-    --shadow-md: 0 4px 6px -1px rgba(15, 23, 42, 0.08), 0 2px 4px -2px rgba(15, 23, 42, 0.05);
-    --radius: 10px;
-  }
+      --orange: #f59e0b;
+      --orange-bg: rgba(245, 158, 11, 0.18);
+      --orange-border: rgba(245, 158, 11, 0.4);
 
-  * {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-  }
+      --red: #ef4444;
+      --red-bg: rgba(239, 68, 68, 0.18);
+      --red-border: rgba(239, 68, 68, 0.42);
 
-  body {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    background-color: var(--bg-app);
-    color: var(--text-main);
-    line-height: 1.45;
-    font-size: 14px;
-  }
+      --radius-lg: 12px;
+      --radius-md: 8px;
+      --radius-sm: 6px;
+      --shadow-card: 0 4px 20px rgba(0, 0, 0, 0.35);
+    }
 
-  /* Header & Status Bar */
-  header {
-    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
-    color: #ffffff;
-    padding: 12px 20px;
-    border-bottom: 3px solid #3b82f6;
-    position: sticky;
-    top: 0;
-    z-index: 100;
-    box-shadow: var(--shadow-md);
-  }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
 
-  .header-top {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: center;
-    gap: 12px;
-    margin-bottom: 10px;
-  }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      font-size: 13px;
+      line-height: 1.45;
+      font-variant-numeric: tabular-nums;
+      min-height: 100vh;
+    }
 
-  .brand {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-  }
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: var(--bg-canvas);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: var(--border-strong);
+      border-radius: 999px;
+    }
 
-  .brand-badge {
-    background: #2563eb;
-    color: #fff;
-    font-weight: 800;
-    padding: 6px 10px;
-    border-radius: 8px;
-    font-size: 13px;
-    letter-spacing: 0.5px;
-    border: 1px solid rgba(255,255,255,0.25);
-  }
+    /* TOP COMMAND HEADER */
+    .top-header {
+      background: linear-gradient(180deg, #0c1626 0%, #091220 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
+    }
 
-  .brand h1 {
-    font-size: 17px;
-    font-weight: 700;
-    letter-spacing: -0.2px;
-  }
+    .header-row-1 {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
 
-  .brand p {
-    font-size: 12px;
-    color: #cbd5e1;
-  }
+    .brand-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
 
-  .header-controls {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 10px;
-  }
+    .shield-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, rgba(45, 212, 191, 0.2), rgba(56, 189, 248, 0.12));
+      border: 1px solid rgba(45, 212, 191, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--cyan);
+      flex-shrink: 0;
+    }
 
-  .sim-btn {
-    background: #f59e0b;
-    color: #0f172a;
-    border: none;
-    padding: 8px 14px;
-    border-radius: 8px;
-    font-weight: 700;
-    font-size: 12.5px;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    transition: all 0.2s;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.2);
-  }
+    .brand-title-line {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
 
-  .sim-btn:hover {
-    background: #fbbf24;
-    transform: translateY(-1px);
-  }
+    .brand-title-line h1 {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      color: #ffffff;
+    }
 
-  .sim-btn.active {
-    background: #ef4444;
-    color: #ffffff;
-  }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      white-space: nowrap;
+    }
 
-  .status-strip {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: center;
-    gap: 10px;
-    background: rgba(15, 23, 42, 0.45);
-    padding: 8px 12px;
-    border-radius: 8px;
-    font-size: 12px;
-    border: 1px solid rgba(255, 255, 255, 0.12);
-  }
+    .badge-cyan {
+      background: var(--cyan-bg);
+      color: var(--cyan);
+      border: 1px solid rgba(45, 212, 191, 0.35);
+    }
 
-  .status-group {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 10px;
-  }
+    .badge-green {
+      background: var(--green-bg);
+      color: #34d399;
+      border: 1px solid var(--green-border);
+    }
 
-  .pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 3px 9px;
-    border-radius: 999px;
-    font-weight: 600;
-    background: rgba(255, 255, 255, 0.1);
-    color: #f8fafc;
-  }
+    .badge-red {
+      background: var(--red-bg);
+      color: #f87171;
+      border: 1px solid var(--red-border);
+    }
 
-  .dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    display: inline-block;
-  }
+    .badge-orange {
+      background: var(--orange-bg);
+      color: #fbbf24;
+      border: 1px solid var(--orange-border);
+    }
 
-  .dot-live { background: #22c55e; box-shadow: 0 0 6px #22c55e; }
-  .dot-warn { background: #f59e0b; box-shadow: 0 0 6px #f59e0b; }
+    .badge-yellow {
+      background: var(--yellow-bg);
+      color: #fde047;
+      border: 1px solid var(--yellow-border);
+    }
 
-  /* Main Container */
-  .container {
-    max-width: 1560px;
-    margin: 0 auto;
-    padding: 16px;
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-  }
+    .badge-slate {
+      background: rgba(148, 163, 184, 0.14);
+      color: #cbd5e1;
+      border: 1px solid rgba(148, 163, 184, 0.28);
+    }
 
-  /* 3-Column Grid */
-  .dashboard-grid {
-    display: grid;
-    grid-template-columns: 360px 1fr 380px;
-    gap: 16px;
-    align-items: start;
-  }
+    .brand-subtitle {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
 
-  @media (max-width: 1280px) {
-    .dashboard-grid {
+    .header-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .demo-btn {
+      background: rgba(239, 68, 68, 0.16);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      padding: 7px 13px;
+      border-radius: var(--radius-md);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .demo-btn:hover {
+      background: rgba(239, 68, 68, 0.28);
+      color: #ffffff;
+    }
+
+    .demo-btn.active {
+      background: #dc2626;
+      color: #ffffff;
+      border-color: #f87171;
+      box-shadow: 0 0 14px rgba(239, 68, 68, 0.45);
+    }
+
+    .clock-block {
+      text-align: right;
+    }
+
+    .clock-time {
+      font-size: 14px;
+      font-weight: 700;
+      color: #f8fafc;
+      letter-spacing: 0.4px;
+    }
+
+    .clock-refresh {
+      font-size: 10.5px;
+      color: var(--text-secondary);
+    }
+
+    .duty-pill {
+      background: var(--bg-subcard);
+      border: 1px solid var(--border-strong);
+      color: var(--cyan);
+      padding: 6px 12px;
+      border-radius: var(--radius-md);
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+
+    .header-row-2 {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-top: 10px;
+      padding-top: 9px;
+      border-top: 1px solid rgba(28, 45, 69, 0.75);
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+    .dot-green { background: #10b981; box-shadow: 0 0 6px #10b981; }
+    .dot-amber { background: #f59e0b; box-shadow: 0 0 6px #f59e0b; }
+
+    /* MAIN WORKSPACE CONTAINER */
+    .workspace {
+      max-width: 1620px;
+      margin: 0 auto;
+      padding: 16px 20px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 340px 1fr 365px;
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    @media (max-width: 1280px) {
+      .main-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+      .col-right {
+        grid-column: span 2;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+      }
+    }
+
+    @media (max-width: 820px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+      .col-right {
+        grid-column: span 1;
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .col-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* PANEL / CARD STYLES */
+    .panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 14px 16px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .panel-title {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      color: #e2e8f0;
+    }
+
+    .panel-sub {
+      font-size: 11px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    /* LEFT COLUMN: SENSOR TABS */
+    .sensor-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      padding: 5px;
+      border-radius: var(--radius-lg);
+    }
+
+    .sensor-tab {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 7px 8px;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .sensor-tab:hover {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .sensor-tab.active {
+      background: rgba(45, 212, 191, 0.16);
+      color: var(--cyan);
+      border-color: rgba(45, 212, 191, 0.45);
+      box-shadow: 0 2px 8px rgba(45, 212, 191, 0.15);
+    }
+
+    .chart-container {
+      background: var(--bg-subcard);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px 8px 6px;
+      margin: 10px 0;
+    }
+
+    .metric-pair {
+      display: grid;
       grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 10px;
     }
-    .col-right {
-      grid-column: span 2;
+
+    .metric-tile {
+      background: var(--bg-subcard);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px 11px;
     }
-  }
 
-  @media (max-width: 860px) {
-    .dashboard-grid {
-      grid-template-columns: 1fr;
+    .metric-tile-label {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: var(--text-secondary);
     }
-    .col-right {
-      grid-column: span 1;
+
+    .metric-tile-val {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--blue);
+      margin: 3px 0 2px;
     }
-  }
 
-  /* Cards */
-  .card {
-    background: var(--bg-card);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    box-shadow: var(--shadow-sm);
-    overflow: hidden;
-  }
-
-  .card-header {
-    padding: 12px 16px;
-    background: var(--bg-subtle);
-    border-bottom: 1px solid var(--border-light);
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 8px;
-  }
-
-  .card-title {
-    font-size: 14px;
-    font-weight: 700;
-    color: var(--text-main);
-    display: flex;
-    align-items: center;
-    gap: 6px;
-  }
-
-  .card-body {
-    padding: 14px 16px;
-  }
-
-  /* Tabs */
-  .tabs {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 4px;
-    background: #e2e8f0;
-    padding: 4px;
-    border-radius: 8px;
-    margin-bottom: 14px;
-  }
-
-  .tab-btn {
-    border: none;
-    background: transparent;
-    padding: 7px 6px;
-    border-radius: 6px;
-    font-size: 12px;
-    font-weight: 600;
-    color: var(--text-muted);
-    cursor: pointer;
-    transition: all 0.15s;
-  }
-
-  .tab-btn.active {
-    background: #ffffff;
-    color: var(--primary);
-    box-shadow: var(--shadow-sm);
-  }
-
-  /* Metrics & Charts */
-  .metric-row {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 8px;
-    margin-bottom: 12px;
-  }
-
-  .metric-box {
-    background: var(--bg-subtle);
-    border: 1px solid var(--border-light);
-    border-radius: 8px;
-    padding: 8px 10px;
-  }
-
-  .metric-label {
-    font-size: 11px;
-    color: var(--text-light);
-    font-weight: 600;
-    text-transform: uppercase;
-  }
-
-  .metric-val {
-    font-size: 17px;
-    font-weight: 800;
-    color: var(--text-main);
-    margin-top: 2px;
-  }
-
-  .metric-sub {
-    font-size: 11px;
-    color: var(--text-muted);
-    margin-top: 2px;
-  }
-
-  .chart-wrap {
-    background: #f8fafc;
-    border: 1px solid var(--border-light);
-    border-radius: 8px;
-    padding: 10px;
-    margin-bottom: 14px;
-  }
-
-  .chart-header {
-    display: flex;
-    justify-content: space-between;
-    font-size: 11.5px;
-    font-weight: 600;
-    color: var(--text-muted);
-    margin-bottom: 6px;
-  }
-
-  /* AI Prediction Box */
-  .ai-box {
-    background: #eff6ff;
-    border: 1px solid #bfdbfe;
-    border-radius: 8px;
-    padding: 12px;
-    margin-bottom: 14px;
-  }
-
-  .ai-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 8px;
-  }
-
-  .ai-title {
-    font-weight: 700;
-    font-size: 13px;
-    color: #1e3a8a;
-  }
-
-  .prob-badge {
-    background: #dc2626;
-    color: #fff;
-    font-weight: 800;
-    font-size: 12px;
-    padding: 3px 8px;
-    border-radius: 6px;
-  }
-
-  .prob-badge.mod {
-    background: #d97706;
-  }
-
-  .forecast-grid {
-    display: grid;
-    grid-template-columns: repeat(6, 1fr);
-    gap: 4px;
-    margin: 8px 0;
-    text-align: center;
-  }
-
-  .f-cell {
-    background: #ffffff;
-    border: 1px solid #dbeafe;
-    border-radius: 6px;
-    padding: 5px 2px;
-  }
-
-  .f-cell.exceed {
-    background: #fee2e2;
-    border-color: #ef4444;
-    color: #991b1b;
-  }
-
-  .f-hr { font-size: 10px; color: var(--text-light); font-weight: 600; }
-  .f-val { font-size: 12px; font-weight: 700; margin-top: 2px; }
-
-  /* Threat Index Bar */
-  .threat-box {
-    border: 1px solid var(--border-light);
-    border-radius: 8px;
-    padding: 10px 12px;
-    background: var(--bg-subtle);
-  }
-
-  .progress-track {
-    height: 10px;
-    background: #e2e8f0;
-    border-radius: 999px;
-    overflow: hidden;
-    display: flex;
-    margin: 8px 0;
-  }
-
-  /* Map & Center Column */
-  .layer-controls {
-    display: flex;
-    gap: 6px;
-  }
-
-  .layer-btn {
-    border: 1px solid var(--border);
-    background: #ffffff;
-    padding: 5px 10px;
-    border-radius: 6px;
-    font-size: 12px;
-    font-weight: 600;
-    cursor: pointer;
-    color: var(--text-muted);
-  }
-
-  .layer-btn.active {
-    background: var(--primary);
-    color: #ffffff;
-    border-color: var(--primary);
-  }
-
-  .map-container {
-    position: relative;
-    background: #e0f2fe;
-    border: 1px solid var(--border-light);
-    border-radius: 8px;
-    overflow: hidden;
-    margin-bottom: 12px;
-  }
-
-  .map-legend {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    padding: 8px 12px;
-    background: rgba(255, 255, 255, 0.92);
-    border-top: 1px solid var(--border-light);
-    font-size: 11px;
-    font-weight: 600;
-    justify-content: space-between;
-  }
-
-  .legend-items {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-  }
-
-  .legend-item {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-  }
-
-  .swatch {
-    width: 12px;
-    height: 12px;
-    border-radius: 3px;
-    border: 1px solid rgba(0,0,0,0.2);
-  }
-
-  .center-split {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 12px;
-  }
-
-  @media (max-width: 640px) {
-    .center-split {
-      grid-template-columns: 1fr;
+    .metric-tile-val.warn {
+      color: var(--orange);
     }
-  }
 
-  .ranked-list {
-    max-height: 270px;
-    overflow-y: auto;
-    border: 1px solid var(--border-light);
-    border-radius: 8px;
-  }
+    .metric-tile-val.crit {
+      color: var(--red);
+    }
 
-  .rank-item {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 8px 10px;
-    border-bottom: 1px solid var(--border-light);
-    cursor: pointer;
-    transition: background 0.15s;
-  }
+    .metric-tile-note {
+      font-size: 10.5px;
+      color: #fca5a5;
+      line-height: 1.35;
+    }
 
-  .rank-item:hover, .rank-item.selected {
-    background: #eff6ff;
-  }
+    .metric-tile-note.neutral {
+      color: var(--text-secondary);
+    }
 
-  .rank-item.selected {
-    border-left: 4px solid var(--accent);
-  }
+    /* FLOOD PREDICTION CARD */
+    .prob-hero {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 6px 0 10px;
+    }
 
-  .sev-pill {
-    padding: 2px 8px;
-    border-radius: 999px;
-    font-size: 11px;
-    font-weight: 700;
-    border: 1px solid transparent;
-    white-space: nowrap;
-  }
+    .prob-number {
+      font-size: 32px;
+      font-weight: 800;
+      color: var(--orange);
+      line-height: 1;
+      letter-spacing: -0.5px;
+    }
 
-  .sev-low { background: var(--sev-low-bg); color: var(--sev-low-text); border-color: var(--sev-low-border); }
-  .sev-moderate { background: var(--sev-mod-bg); color: var(--sev-mod-text); border-color: var(--sev-mod-border); }
-  .sev-high { background: var(--sev-high-bg); color: var(--sev-high-text); border-color: var(--sev-high-border); }
-  .sev-critical { background: var(--sev-crit-bg); color: var(--sev-crit-text); border-color: var(--sev-crit-border); }
+    .prob-number.crit {
+      color: var(--red);
+    }
 
-  /* GeoRiskPH Breakdown */
-  .breakdown-box {
-    border: 1px solid var(--border-light);
-    border-radius: 8px;
-    padding: 12px;
-    background: var(--bg-subtle);
-  }
+    .prob-desc {
+      font-size: 12px;
+      color: #cbd5e1;
+      line-height: 1.35;
+    }
 
-  .comp-row {
-    margin-bottom: 8px;
-  }
+    .forecast-caption {
+      font-size: 11px;
+      color: var(--text-secondary);
+      margin-top: 8px;
+      line-height: 1.4;
+    }
 
-  .comp-label {
-    display: flex;
-    justify-content: space-between;
-    font-size: 11.5px;
-    font-weight: 600;
-    margin-bottom: 3px;
-  }
+    .forecast-meta {
+      font-size: 10.5px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
 
-  .comp-bar {
-    height: 7px;
-    background: #e2e8f0;
-    border-radius: 4px;
-    overflow: hidden;
-  }
+    /* COMBINED THREAT INDEX */
+    .threat-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 8px;
+    }
 
-  .comp-fill {
-    height: 100%;
-    background: var(--accent);
-    border-radius: 4px;
-  }
+    .threat-score {
+      font-size: 20px;
+      font-weight: 800;
+      color: #fb7185;
+    }
 
-  /* Right Column: Alert & Decision Workflow */
-  .step-box {
-    border: 1px solid var(--border-light);
-    border-radius: 8px;
-    padding: 12px;
-    margin-bottom: 12px;
-    background: #ffffff;
-  }
+    .threat-bar-bg {
+      height: 8px;
+      background: #16243b;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 10px;
+      border: 1px solid var(--border);
+    }
 
-  .step-header {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-weight: 700;
-    font-size: 13px;
-    margin-bottom: 8px;
-    color: var(--primary);
-  }
+    .threat-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #10b981 0%, #eab308 42%, #f97316 74%, #ef4444 100%);
+      transition: width 0.4s ease;
+    }
 
-  .step-num {
-    background: var(--primary);
-    color: #fff;
-    width: 22px;
-    height: 22px;
-    border-radius: 50%;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 12px;
-    font-weight: 800;
-  }
+    .threat-sub-grid {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
 
-  .alert-banner {
-    padding: 10px 12px;
-    border-radius: 8px;
-    margin-bottom: 10px;
-    border-left: 5px solid #ea580c;
-    background: #fff7ed;
-  }
+    .threat-sub-grid strong {
+      color: #e2e8f0;
+    }
 
-  .alert-banner.red {
-    border-left-color: #dc2626;
-    background: #fef2f2;
-  }
+    /* CENTER COLUMN: MAP & LAYER TOGGLES */
+    .layer-pills {
+      display: flex;
+      gap: 6px;
+    }
 
-  .alert-banner.yellow {
-    border-left-color: #ca8a04;
-    background: #fefce8;
-  }
+    .layer-pill {
+      background: var(--bg-subcard);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
 
-  .form-group {
-    margin-bottom: 10px;
-  }
+    .layer-pill:hover {
+      color: #ffffff;
+      border-color: var(--border-strong);
+    }
 
-  .form-group label {
-    display: block;
-    font-size: 12px;
-    font-weight: 600;
-    margin-bottom: 4px;
-    color: var(--text-main);
-  }
+    .layer-pill.active {
+      background: rgba(45, 212, 191, 0.18);
+      color: var(--cyan);
+      border-color: rgba(45, 212, 191, 0.45);
+    }
 
-  input[type="text"], select, textarea {
-    width: 100%;
-    padding: 8px 10px;
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    font-size: 13px;
-    font-family: inherit;
-    background: #ffffff;
-  }
+    .map-viewport {
+      position: relative;
+      background: #0a192f;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      margin-top: 8px;
+      height: 360px;
+    }
 
-  input[type="text"]:focus, select:focus, textarea:focus {
-    outline: none;
-    border-color: var(--accent);
-    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
-  }
+    #batangasLeafletMap {
+      width: 100%;
+      height: 100%;
+      background: #091322;
+      z-index: 1;
+    }
 
-  .action-btns {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 8px;
-    margin-top: 8px;
-  }
+    /* Dark Command-Center Overrides for Leaflet Controls & Tooltips */
+    .leaflet-control-zoom {
+      border: 1px solid var(--border-strong) !important;
+      border-radius: 6px !important;
+      overflow: hidden;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.5) !important;
+    }
 
-  .btn {
-    padding: 9px 10px;
-    border: none;
-    border-radius: 6px;
-    font-weight: 700;
-    font-size: 12.5px;
-    cursor: pointer;
-    transition: opacity 0.15s;
-  }
+    .leaflet-control-zoom a {
+      background-color: rgba(15, 25, 40, 0.94) !important;
+      color: #f1f5f9 !important;
+      border-bottom: 1px solid var(--border-strong) !important;
+      font-weight: 700 !important;
+    }
 
-  .btn:hover { opacity: 0.92; }
-  .btn-approve { background: #16a34a; color: #fff; }
-  .btn-modify { background: #d97706; color: #fff; }
-  .btn-reject { background: #dc2626; color: #fff; }
-  .btn-secondary { background: #e2e8f0; color: #1e293b; }
+    .leaflet-control-zoom a:hover {
+      background-color: var(--bg-hover) !important;
+      color: var(--cyan) !important;
+    }
 
-  .validation-msg {
-    margin-top: 8px;
-    padding: 8px 10px;
-    border-radius: 6px;
-    font-size: 12px;
-    font-weight: 600;
-    display: none;
-  }
+    .leaflet-control-attribution {
+      background: rgba(8, 16, 28, 0.8) !important;
+      color: #64748b !important;
+      font-size: 9.5px !important;
+    }
 
-  .validation-msg.error {
-    display: block;
-    background: #fee2e2;
-    color: #991b1b;
-    border: 1px solid #fca5a5;
-  }
+    .leaflet-control-attribution a {
+      color: #94a3b8 !important;
+    }
 
-  .validation-msg.success {
-    display: block;
-    background: #dcfce7;
-    color: #166534;
-    border: 1px solid #86efac;
-  }
+    .brgy-map-tooltip {
+      background: rgba(8, 16, 28, 0.86) !important;
+      border: 1px solid rgba(148, 163, 184, 0.35) !important;
+      border-radius: 5px !important;
+      color: #f8fafc !important;
+      font-family: 'Inter', sans-serif !important;
+      font-size: 9.5px !important;
+      font-weight: 700 !important;
+      padding: 2px 5px !important;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.65) !important;
+      text-align: center !important;
+      line-height: 1.2 !important;
+      pointer-events: none !important;
+    }
 
-  details {
-    margin-top: 8px;
-    border: 1px solid var(--border-light);
-    border-radius: 6px;
-    padding: 8px 10px;
-    background: var(--bg-subtle);
-    font-size: 12px;
-  }
+    .brgy-map-tooltip::before {
+      display: none !important;
+    }
 
-  summary {
-    font-weight: 700;
-    cursor: pointer;
-    color: var(--primary);
-  }
+    .brgy-map-tooltip.selected-tip {
+      border-color: #2dd4bf !important;
+      background: rgba(13, 148, 136, 0.92) !important;
+      color: #ffffff !important;
+    }
 
-  .checklist {
-    margin-top: 8px;
-    list-style: none;
-  }
+    .map-overlay-controls {
+      position: absolute;
+      bottom: 24px;
+      right: 10px;
+      display: flex;
+      gap: 6px;
+      z-index: 450;
+    }
 
-  .checklist li {
-    margin-bottom: 5px;
-    display: flex;
-    align-items: flex-start;
-    gap: 6px;
-  }
+    .map-mini-btn {
+      background: rgba(15, 25, 40, 0.92);
+      border: 1px solid var(--border-strong);
+      color: #e2e8f0;
+      font-family: inherit;
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 5px 9px;
+      border-radius: 6px;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.45);
+      transition: all 0.15s;
+    }
 
-  /* Bottom Decision Log Table */
-  .log-controls {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    align-items: center;
-  }
+    .map-mini-btn:hover {
+      background: var(--bg-hover);
+      color: var(--cyan);
+      border-color: var(--cyan);
+    }
 
-  .table-responsive {
-    overflow-x: auto;
-  }
+    .map-compass {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: rgba(15, 25, 40, 0.92);
+      border: 1px solid var(--border-strong);
+      color: #e2e8f0;
+      font-size: 11px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 450;
+      pointer-events: none;
+    }
 
-  table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 13px;
-  }
+    .map-footer-meta {
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
 
-  th, td {
-    padding: 10px 12px;
-    text-align: left;
-    border-bottom: 1px solid var(--border-light);
-  }
+    .legend-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
 
-  th {
-    background: var(--bg-subtle);
-    font-weight: 700;
-    color: var(--text-muted);
-    font-size: 12px;
-    text-transform: uppercase;
-  }
+    .legend-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-weight: 600;
+    }
 
-  tr:hover td {
-    background: #f8fafc;
-  }
+    .legend-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      display: inline-block;
+    }
 
-  /* SVG Map Interactivity */
-  .brgy-poly {
-    stroke: #1e293b;
-    stroke-width: 1.2;
-    cursor: pointer;
-    transition: opacity 0.15s, stroke-width 0.15s;
-  }
+    /* CENTER BOTTOM SPLIT: COMPONENT BREAKDOWN + RANKED LIST */
+    .center-bottom-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.12fr;
+      gap: 14px;
+    }
 
-  .brgy-poly:hover {
-    opacity: 0.85;
-    stroke-width: 2.5;
-  }
+    @media (max-width: 680px) {
+      .center-bottom-grid {
+        grid-template-columns: 1fr;
+      }
+    }
 
-  .brgy-poly.selected {
-    stroke: #0f172a;
-    stroke-width: 3;
-  }
+    .breakdown-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 4px;
+    }
 
-  .brgy-label {
-    font-size: 9.5px;
-    font-weight: 700;
-    fill: #0f172a;
-    pointer-events: none;
-    text-anchor: middle;
-  }
+    .breakdown-brgy-name {
+      font-size: 16px;
+      font-weight: 800;
+      color: #ffffff;
+    }
 
-  .brgy-sublabel {
-    font-size: 8px;
-    font-weight: 700;
-    fill: #1e293b;
-    pointer-events: none;
-    text-anchor: middle;
-  }
-</style>
+    .comp-list {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      margin: 12px 0;
+    }
+
+    .comp-item-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 4px;
+      color: #e2e8f0;
+    }
+
+    .comp-track {
+      height: 7px;
+      background: #16243b;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .comp-bar {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--blue);
+      transition: width 0.35s ease;
+    }
+
+    .comp-bar.capacity {
+      background: var(--cyan);
+    }
+
+    .ranked-scroll {
+      max-height: 265px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding-right: 4px;
+      margin-top: 8px;
+    }
+
+    .rank-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 10px;
+      background: var(--bg-subcard);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .rank-row:hover {
+      background: var(--bg-hover);
+      border-color: var(--border-strong);
+    }
+
+    .rank-row.selected {
+      background: rgba(45, 212, 191, 0.1);
+      border-color: var(--cyan);
+    }
+
+    .rank-name {
+      font-weight: 600;
+      color: #f1f5f9;
+      font-size: 12px;
+    }
+
+    /* RIGHT COLUMN: RECOMMENDED ALERT & CHECKLIST */
+    .trigger-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      padding: 6px 10px;
+      border-radius: var(--radius-md);
+      margin-bottom: 12px;
+    }
+
+    .trigger-text {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      color: var(--blue);
+    }
+
+    .step-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      margin-bottom: 4px;
+    }
+
+    .rec-headline {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: #ffffff;
+      line-height: 1.35;
+      margin-bottom: 6px;
+    }
+
+    .rec-rationale {
+      font-size: 11.5px;
+      color: #cbd5e1;
+      line-height: 1.45;
+      margin-bottom: 10px;
+    }
+
+    .target-mini-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      margin-bottom: 10px;
+    }
+
+    .target-mini-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--bg-subcard);
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .input-field {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      color: #ffffff;
+      padding: 8px 11px;
+      border-radius: var(--radius-md);
+      font-family: inherit;
+      font-size: 12.5px;
+      transition: border-color 0.15s;
+    }
+
+    .input-field:focus {
+      outline: none;
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 2px rgba(45, 212, 191, 0.18);
+    }
+
+    .decision-btn-row {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr 1fr;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .btn-decision {
+      padding: 8px 10px;
+      border-radius: var(--radius-md);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.15s;
+    }
+
+    .btn-approve {
+      background: var(--cyan);
+      color: #042f2e;
+    }
+    .btn-approve:hover {
+      background: #5eead4;
+    }
+
+    .btn-slate {
+      background: var(--bg-subcard);
+      color: #e2e8f0;
+      border-color: var(--border-strong);
+    }
+    .btn-slate:hover {
+      background: var(--bg-hover);
+      color: #ffffff;
+    }
+
+    .inline-drawer {
+      margin-top: 10px;
+      padding: 10px;
+      background: var(--bg-subcard);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      display: none;
+    }
+
+    .inline-drawer.open {
+      display: block;
+    }
+
+    .feedback-toast {
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      font-size: 11.5px;
+      font-weight: 600;
+      display: none;
+    }
+
+    .feedback-toast.error {
+      display: block;
+      background: var(--red-bg);
+      color: #fca5a5;
+      border: 1px solid var(--red-border);
+    }
+
+    .feedback-toast.success {
+      display: block;
+      background: var(--green-bg);
+      color: #6ee7b7;
+      border: 1px solid var(--green-border);
+    }
+
+    .alert-guide-details {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      font-size: 11.5px;
+      color: var(--text-secondary);
+    }
+
+    .alert-guide-details summary {
+      cursor: pointer;
+      font-weight: 600;
+      color: #cbd5e1;
+      user-select: none;
+    }
+
+    .alert-guide-details summary:hover {
+      color: var(--cyan);
+    }
+
+    .guide-body {
+      margin-top: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      background: var(--bg-subcard);
+      padding: 9px 10px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      font-size: 11px;
+    }
+
+    /* ACTION CHECKLIST */
+    .checklist-items {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .check-card {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--bg-subcard);
+      border: 1px solid var(--border);
+      padding: 9px 11px;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+      font-size: 12px;
+      color: #e2e8f0;
+    }
+
+    .check-card:hover {
+      background: var(--bg-hover);
+      border-color: var(--border-strong);
+    }
+
+    .check-card input[type="checkbox"] {
+      width: 15px;
+      height: 15px;
+      accent-color: var(--cyan);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .check-card.done span {
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+
+    /* BOTTOM PANEL: DECISION LOG */
+    .log-header-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .log-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .log-table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+
+    th {
+      background: var(--bg-subcard);
+      color: var(--text-secondary);
+      font-weight: 700;
+      text-align: left;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 10px 14px;
+      border-bottom: 1px solid rgba(28, 45, 69, 0.7);
+      color: #e2e8f0;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    tr:hover td {
+      background: rgba(24, 41, 66, 0.55);
+    }
+
+    .disclaimer-footer {
+      margin-top: 12px;
+      font-size: 11px;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+  </style>
 </head>
 <body>
 
-<header>
-  <div class="header-top">
-    <div class="brand">
-      <div class="brand-badge">CDRRMO BATANGAS</div>
-      <div>
-        <h1>Integrated Decision Support System with AI Analytics</h1>
-        <p>Barangay-Level Flood &amp; Landslide Risk Assessment (GeoRiskPH + LSTM Prototype)</p>
+  <!-- TOP COMMAND HEADER -->
+  <header class="top-header">
+    <div class="header-row-1">
+      <div class="brand-left">
+        <div class="shield-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            <path d="m9 12 2 2 4-4"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title-line">
+            <h1>BATANGAS CITY CDRRMO</h1>
+            <span class="badge badge-cyan">IDSS-AI</span>
+            <span class="badge badge-green">SYSTEM ACTIVE</span>
+          </div>
+          <div class="brand-subtitle">Batangas City, Calabarzon | 15 Barangays Monitored | Sample data</div>
+        </div>
+      </div>
+
+      <div class="header-right">
+        <button id="demoToggleBtn" class="demo-btn" onclick="toggleRainSimulation()">
+          <span id="demoBtnIcon">&#9889;</span>
+          <span id="demoBtnLabel">Simulate heavy rain (demo)</span>
+        </button>
+
+        <div class="clock-block">
+          <div class="clock-time" id="phtClock">09:03:58 PHT</div>
+          <div class="clock-refresh">Auto-refresh in <span id="refreshCountdown">2:17</span></div>
+        </div>
+
+        <div class="duty-pill" id="dutyHeaderBadge">On duty: name not entered</div>
       </div>
     </div>
-    <div class="header-controls">
-      <button id="simToggleBtn" class="sim-btn" onclick="toggleSimulation()">
-        <span>&#9889;</span> <span id="simBtnText">Simulate Heavy Rain Event</span>
-      </button>
+
+    <div class="header-row-2">
+      <span class="badge badge-green"><span class="dot dot-green"></span> FEWS - Live</span>
+      <span class="badge badge-green"><span class="dot dot-green"></span> Rain gauge - Live</span>
+      <span class="badge badge-red"><span class="dot dot-amber"></span> Landslide monitoring - Delayed 12 min</span>
+      <span class="badge badge-green">Data checks: 97% of records passed</span>
     </div>
-  </div>
+  </header>
 
-  <div class="status-strip">
-    <div class="status-group">
-      <span class="pill"><span class="dot dot-live"></span> FEWS: Live</span>
-      <span class="pill"><span class="dot dot-live"></span> Rain Gauge: Live</span>
-      <span class="pill"><span class="dot dot-warn"></span> Landslide Sensor: Delayed 12m</span>
-      <span class="pill" style="background: rgba(34,197,94,0.2); border: 1px solid rgba(34,197,94,0.4);">
-        &#10003; 97% Records Validated
-      </span>
-    </div>
-    <div class="status-group">
-      <span class="pill">Official on Duty: <strong id="headerOfficialName">Not Set</strong></span>
-      <span class="pill">&#128337; PST: <strong id="pstClock">--:--:--</strong></span>
-      <span class="pill">&#8635; Next Refresh: <strong id="refreshTimer">05:00</strong></span>
-    </div>
-  </div>
-</header>
+  <!-- MAIN 3-COLUMN WORKSPACE -->
+  <main class="workspace">
+    <div class="main-grid">
 
-<main class="container">
-  <!-- 3-Column Dashboard Workspace -->
-  <div class="dashboard-grid">
-
-    <!-- LEFT COLUMN: Real-Time Monitoring & AI Analytics -->
-    <section class="card">
-      <div class="card-header">
-        <div class="card-title">&#128225; Real-Time Hazard Monitoring</div>
-        <span style="font-size:11px; color:var(--text-light); font-weight:600;">5-min Interval</span>
-      </div>
-      <div class="card-body">
-        <div class="tabs">
-          <button class="tab-btn active" onclick="switchSensorTab('fews', this)">FEWS (River)</button>
-          <button class="tab-btn" onclick="switchSensorTab('rain', this)">Rain Gauge</button>
-          <button class="tab-btn" onclick="switchSensorTab('landslide', this)">Landslide</button>
+      <!-- LEFT COLUMN: MONITORING & AI PREDICTION -->
+      <div class="col-stack">
+        <!-- Sensor Switcher Tabs -->
+        <div class="sensor-tabs" role="tablist">
+          <button class="sensor-tab active" role="tab" onclick="switchSensorTab('fews', this)">FEWS</button>
+          <button class="sensor-tab" role="tab" onclick="switchSensorTab('rain', this)">Rain gauge</button>
+          <button class="sensor-tab" role="tab" onclick="switchSensorTab('landslide', this)">Landslide</button>
         </div>
 
-        <!-- TAB 1: FEWS -->
-        <div id="tab-fews">
-          <div class="metric-row">
-            <div class="metric-box">
-              <div class="metric-label">River Stage</div>
-              <div class="metric-val" id="fewsLevel">4.62 m</div>
-              <div class="metric-sub" id="fewsRise">+0.35 m/hr</div>
-            </div>
-            <div class="metric-box">
-              <div class="metric-label">Alert Level</div>
-              <div class="metric-val" style="color:#dc2626;">5.00 m</div>
-              <div class="metric-sub">Calumpang Bridge</div>
-            </div>
-            <div class="metric-box">
-              <div class="metric-label">Rain Intensity</div>
-              <div class="metric-val" id="rainIntensity">52 mm/h</div>
-              <div class="metric-sub" style="color:#b91c1c; font-weight:600;">Red &gt;30 mm/h</div>
+        <!-- Active Sensor Panel -->
+        <section class="panel" id="sensorPanel">
+          <div class="panel-header">
+            <div>
+              <div class="panel-title" id="sensorTitle">FEWS STREAM GAUGE #1</div>
+              <div class="panel-sub" id="sensorSubtitle">Now 4.62 m &middot; Alert level 5.0 m</div>
+              <div class="panel-sub" id="sensorLocation" style="color:var(--text-muted); font-size:10.5px;">Calumpang River sensor (illustrative location)</div>
             </div>
           </div>
 
-          <div class="chart-wrap">
-            <div class="chart-header">
-              <span>Stream Gauge History (Last 5 Hours)</span>
-              <span style="color:#dc2626;">--- 5.0m Alert Threshold</span>
-            </div>
-            <svg id="riverChart" viewBox="0 0 310 125" width="100%" height="125"></svg>
-          </div>
-        </div>
-
-        <!-- TAB 2: RAIN GAUGE -->
-        <div id="tab-rain" style="display:none;">
-          <div class="metric-row">
-            <div class="metric-box">
-              <div class="metric-label">1-Hr Total</div>
-              <div class="metric-val" id="rain1h">52.0 mm</div>
-              <div class="metric-sub">PAGASA Torrential</div>
-            </div>
-            <div class="metric-box">
-              <div class="metric-label">3-Hr Total</div>
-              <div class="metric-val" id="rain3h">118.4 mm</div>
-              <div class="metric-sub">Saturated Basin</div>
-            </div>
-            <div class="metric-box">
-              <div class="metric-label">24-Hr Total</div>
-              <div class="metric-val" id="rain24h">186.0 mm</div>
-              <div class="metric-sub">7 Stations Active</div>
-            </div>
-          </div>
-          <div class="chart-wrap">
-            <div class="chart-header">
-              <span>Station Rainfall Comparison (mm/hr)</span>
-              <span>PST Updated</span>
-            </div>
-            <div style="font-size:12px; display:flex; flex-direction:column; gap:6px; margin-top:6px;">
-              <div><strong>Tingga Labac (Upland):</strong> <span id="stTingga">58 mm/hr</span></div>
-              <div><strong>Alangilan Station:</strong> <span id="stAlangilan">52 mm/hr</span></div>
-              <div><strong>Poblacion Central:</strong> <span id="stPoblacion">46 mm/hr</span></div>
-              <div><strong>Ilijan Coastal:</strong> <span id="stIlijan">39 mm/hr</span></div>
-            </div>
-          </div>
-        </div>
-
-        <!-- TAB 3: LANDSLIDE -->
-        <div id="tab-landslide" style="display:none;">
-          <div class="metric-row">
-            <div class="metric-box">
-              <div class="metric-label">Soil Moisture</div>
-              <div class="metric-val" id="soilMoisture">84%</div>
-              <div class="metric-sub">Threshold: 80%</div>
-            </div>
-            <div class="metric-box">
-              <div class="metric-label">Slope Shift</div>
-              <div class="metric-val" id="slopeShift">4.2 mm</div>
-              <div class="metric-sub">24-hr cumulative</div>
-            </div>
-            <div class="metric-box">
-              <div class="metric-label">Sensor Status</div>
-              <div class="metric-val" style="color:#d97706;">Delayed</div>
-              <div class="metric-sub">Last valid: 12m ago</div>
-            </div>
-          </div>
-          <div class="chart-wrap">
-            <div class="chart-header">
-              <span>Monitored Upland Slopes</span>
-              <span>Flagged Record Policy Active</span>
-            </div>
-            <p style="font-size:12px; color:var(--text-muted);">
-              <strong>Ilijan &amp; Sto. Domingo Escarpment:</strong> Soil saturation exceeded 80% threshold. Record flagged for 12-min telemetry lag; displaying last validated reading per data quality rule.
-            </p>
-          </div>
-        </div>
-
-        <!-- AI Analytics: LSTM 6-Hour Flood Prediction -->
-        <div class="ai-box">
-          <div class="ai-header">
-            <span class="ai-title">&#129302; AI Analytics: LSTM 6-Hr Forecast</span>
-            <span class="prob-badge" id="alertProbBadge">72% Alert Prob.</span>
-          </div>
-          <div style="font-size:12px; color:#1e293b; display:flex; justify-content:space-between;">
-            <span>Peak Forecast: <strong id="peakStage">5.12 m (+4h)</strong></span>
-            <span>Est. Time to Alert: <strong id="timeToAlert" style="color:#dc2626;">~3 hours</strong></span>
+          <div class="chart-container">
+            <svg id="sensorChartSvg" viewBox="0 0 300 120" width="100%" height="120"></svg>
           </div>
 
-          <div class="forecast-grid" id="forecastGrid">
-            <!-- Populated by JS -->
+          <div class="metric-pair" id="sensorMetricsGrid">
+            <!-- Populated dynamically by JS -->
+          </div>
+        </section>
+
+        <!-- Flood Prediction Next 6 Hours -->
+        <section class="panel">
+          <div class="panel-header" style="margin-bottom:4px;">
+            <div class="panel-title">FLOOD PREDICTION &middot; NEXT 6 HOURS</div>
           </div>
 
-          <div style="font-size:11px; color:#475569; display:flex; justify-content:space-between; margin-top:4px;">
-            <span>Model: 2-Layer LSTM (64 units)</span>
-            <span>Confidence: <strong id="modelConf">89.4%</strong></span>
+          <div class="prob-hero">
+            <div class="prob-number" id="floodProbValue">72%</div>
+            <div class="prob-desc">chance the river reaches the 5.0 m FEWS alert level</div>
           </div>
-        </div>
+
+          <div class="chart-container" style="margin:6px 0;">
+            <svg id="forecastChartSvg" viewBox="0 0 300 105" width="100%" height="105"></svg>
+          </div>
+
+          <div class="forecast-caption" id="forecastCaption">
+            Peak 5.12 m at +4 h. It is predicted to reach the 5.0 m alert level in about 3 h.
+          </div>
+          <div class="forecast-meta" id="forecastMeta">
+            Confidence: High &middot; Model updated 10:20 AM
+          </div>
+        </section>
 
         <!-- Combined Threat Index -->
-        <div class="threat-box">
-          <div style="display:flex; justify-content:space-between; align-items:center;">
-            <span style="font-weight:700; font-size:12.5px;">Combined Hazard Threat Index</span>
-            <span style="font-weight:800; font-size:15px; color:#dc2626;" id="threatScore">84 / 100</span>
+        <section class="panel">
+          <div class="threat-header">
+            <div class="panel-title">COMBINED THREAT INDEX</div>
+            <div class="threat-score" id="threatScoreDisplay">84 / 100</div>
           </div>
-          <div class="progress-track">
-            <div id="barFews" style="width:45%; background:#2563eb;" title="FEWS Contribution"></div>
-            <div id="barRain" style="width:25%; background:#0ea5e9;" title="Rain Gauge Contribution"></div>
-            <div id="barLand" style="width:14%; background:#f59e0b;" title="Landslide Contribution"></div>
+
+          <div class="threat-bar-bg">
+            <div class="threat-bar-fill" id="threatBarFill" style="width: 84%;"></div>
           </div>
-          <div style="display:flex; justify-content:space-between; font-size:11px; color:var(--text-muted);">
-            <span>&#9632; FEWS (<span id="pctFews">45</span>%)</span>
-            <span>&#9632; Rain (<span id="pctRain">25</span>%)</span>
-            <span>&#9632; Landslide (<span id="pctLand">14</span>%)</span>
+
+          <div class="threat-sub-grid">
+            <span>FEWS: <strong id="threatFewsLabel">High</strong></span>
+            <span>Rain gauge: <strong id="threatRainLabel">Torrential</strong></span>
+            <span>Landslide: <strong id="threatLandLabel">Elevated</strong></span>
           </div>
+        </section>
+      </div>
+
+      <!-- CENTER COLUMN: BARANGAY RISK MAP & BREAKDOWN -->
+      <div class="col-stack">
+        <section class="panel">
+          <div class="panel-header">
+            <div class="panel-title" style="align-self:center;">BARANGAY RISK MAP</div>
+            <div class="layer-pills">
+              <button class="layer-pill active" onclick="setMapLayer('overall', this)">Overall risk</button>
+              <button class="layer-pill" onclick="setMapLayer('flood', this)">Flood</button>
+              <button class="layer-pill" onclick="setMapLayer('landslide', this)">Landslide</button>
+            </div>
+          </div>
+
+          <div class="map-viewport">
+            <div class="map-compass" title="North">N</div>
+            <div id="batangasLeafletMap" aria-label="Interactive Barangay Risk Map of Batangas City"></div>
+            <div class="map-overlay-controls">
+              <button class="map-mini-btn" id="basemapToggleBtn" onclick="toggleBasemapStyle()">Streets Map</button>
+              <button class="map-mini-btn" onclick="resetBatangasMapView()">Reset View</button>
+            </div>
+          </div>
+
+          <div class="map-footer-meta">
+            <div class="legend-row">
+              <span class="legend-chip"><span class="legend-dot" style="background:#10b981;"></span> Low 0–25</span>
+              <span class="legend-chip"><span class="legend-dot" style="background:#eab308;"></span> Moderate 26–50</span>
+              <span class="legend-chip"><span class="legend-dot" style="background:#f59e0b;"></span> High 51–75</span>
+              <span class="legend-chip"><span class="legend-dot" style="background:#ef4444;"></span> Critical 76–100</span>
+            </div>
+            <div class="legend-row" style="color:var(--text-secondary);">
+              <span><strong style="color:var(--blue);">&#9679;</strong> FEWS</span>
+              <span><strong style="color:var(--cyan);">&#9670;</strong> Rain gauge</span>
+              <span><strong style="color:var(--orange);">&#9650;</strong> Landslide sensor</span>
+            </div>
+            <div style="font-size:10.5px; color:var(--text-muted);">
+              BATANGAS CITY CENTER: 13.7565&deg; N, 121.0583&deg; E &middot; Interactive OpenStreetMap / CartoDB Dark Tiles<br />
+              Barangay zone polygons aligned along Calumpang River &amp; Batangas Bay (illustrative thesis boundaries)
+            </div>
+          </div>
+        </section>
+
+        <!-- Bottom Split: Component Breakdown & Ranked Barangays -->
+        <div class="center-bottom-grid">
+          <!-- Selected Barangay Component Breakdown -->
+          <section class="panel" id="breakdownPanel">
+            <!-- Populated dynamically by JS -->
+          </section>
+
+          <!-- Ranked Barangays List -->
+          <section class="panel">
+            <div class="panel-title">BARANGAYS, HIGHEST RISK FIRST</div>
+            <div class="panel-sub">Select one to see its details on the map.</div>
+            <div class="ranked-scroll" id="rankedBarangaysList">
+              <!-- Populated dynamically by JS -->
+            </div>
+          </section>
         </div>
       </div>
-    </section>
 
-    <!-- CENTER COLUMN: Barangay-Level Risk Map & Ranked List -->
-    <section class="card">
-      <div class="card-header">
-        <div class="card-title">&#128506; Batangas City Barangay Risk Map (15 Monitored)</div>
-        <div class="layer-controls">
-          <button class="layer-btn active" onclick="setMapLayer('overall', this)">Overall Risk</button>
-          <button class="layer-btn" onclick="setMapLayer('flood', this)">Flood</button>
-          <button class="layer-btn" onclick="setMapLayer('landslide', this)">Landslide</button>
-        </div>
-      </div>
-      <div class="card-body">
-        <div class="map-container">
-          <!-- Stylized Geographic SVG Map of 15 Batangas City Barangays -->
-          <svg id="barangayMap" viewBox="0 0 600 330" width="100%" height="auto">
-            <!-- Batangas Bay Water Area -->
-            <path d="M 0,180 L 135,195 L 175,260 L 210,330 L 0,330 Z" fill="#bae6fd" />
-            <text x="68" y="275" font-size="12" font-weight="700" fill="#0369a1" opacity="0.8">BATANGAS BAY</text>
-
-            <!-- Calumpang River Path -->
-            <path d="M 380,0 Q 330,90 295,155 T 215,245 L 165,260" fill="none" stroke="#38bdf8" stroke-width="6" stroke-linecap="round" />
-            <text x="315" y="75" font-size="9" font-weight="700" fill="#0284c7" transform="rotate(-55 315,75)">Calumpang River</text>
-
-            <!-- Barangay Polygons Group (Populated/Styled by JS) -->
-            <g id="mapPolygons"></g>
-
-            <!-- Sensor Station Markers -->
-            <g id="stationMarkers">
-              <!-- FEWS Station at Calumpang Bridge -->
-              <circle cx="245" cy="205" r="7" fill="#1d4ed8" stroke="#ffffff" stroke-width="2" />
-              <text x="245" y="194" font-size="8.5" font-weight="800" fill="#1e3a8a" text-anchor="middle">FEWS</text>
-
-              <!-- Rain Gauge at Alangilan -->
-              <rect x="275" y="65" width="11" height="11" rx="2" fill="#0284c7" stroke="#ffffff" stroke-width="1.5" />
-              <text x="280" y="60" font-size="8.5" font-weight="800" fill="#0369a1" text-anchor="middle">RG-01</text>
-
-              <!-- Landslide Sensor at Ilijan -->
-              <polygon points="515,245 522,258 508,258" fill="#d97706" stroke="#ffffff" stroke-width="1.5" />
-              <text x="515" y="241" font-size="8.5" font-weight="800" fill="#92400e" text-anchor="middle">LS-01</text>
-            </g>
-          </svg>
-
-          <div class="map-legend">
-            <div class="legend-items">
-              <span class="legend-item"><span class="swatch" style="background:var(--sev-low-bg); border-color:var(--sev-low-border);"></span> Low (0–25)</span>
-              <span class="legend-item"><span class="swatch" style="background:var(--sev-mod-bg); border-color:var(--sev-mod-border);"></span> Moderate (26–50)</span>
-              <span class="legend-item"><span class="swatch" style="background:var(--sev-high-bg); border-color:var(--sev-high-border);"></span> High (51–75)</span>
-              <span class="legend-item"><span class="swatch" style="background:var(--sev-crit-bg); border-color:var(--sev-crit-border);"></span> Critical (76–100)</span>
+      <!-- RIGHT COLUMN: RECOMMENDED ALERT & ACTION CHECKLIST -->
+      <div class="col-stack col-right">
+        <!-- Recommended Alert Card -->
+        <section class="panel">
+          <div class="panel-header">
+            <div>
+              <div class="panel-title">RECOMMENDED ALERT</div>
+              <div class="panel-sub">Review it, then decide in three steps</div>
             </div>
-            <div style="color:var(--text-muted);">&#9679; FEWS &nbsp; &#9632; Rain Gauge &nbsp; &#9650; Landslide</div>
-          </div>
-        </div>
-
-        <!-- Bottom Split: Ranked Barangay List + GeoRiskPH Component Breakdown -->
-        <div class="center-split">
-          <div>
-            <div style="font-size:12px; font-weight:700; margin-bottom:6px; display:flex; justify-content:space-between;">
-              <span>Ranked Barangays (Highest Risk)</span>
-              <span style="color:var(--text-light);">Click to inspect</span>
-            </div>
-            <div class="ranked-list" id="rankedList">
-              <!-- Populated by JS -->
-            </div>
+            <span class="badge badge-green">REAL-TIME</span>
           </div>
 
-          <div class="breakdown-box" id="breakdownCard">
-            <!-- Populated by JS -->
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- RIGHT COLUMN: Recommended Alert & Decision Workflow -->
-    <section class="card col-right">
-      <div class="card-header">
-        <div class="card-title">&#9888; Alert Recommendation &amp; Decision</div>
-        <span style="font-size:11px; font-weight:700; color:var(--primary);">Human-in-the-Loop</span>
-      </div>
-      <div class="card-body">
-
-        <!-- STEP 1: Review Recommendation -->
-        <div class="step-box">
-          <div class="step-header">
-            <span class="step-num">1</span>
-            <span>Review System Recommendation</span>
+          <div class="trigger-bar">
+            <span class="trigger-text" id="recTriggerText">TRIGGER: FEWS + RAIN GAUGE</span>
+            <span class="badge badge-red" id="recUrgencyTag">Immediate</span>
           </div>
 
-          <div class="alert-banner" id="recBanner">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
-              <strong style="font-size:14px;" id="recAlertLevel">ORANGE ALERT RECOMMENDED</strong>
-              <span class="sev-pill sev-high" id="recUrgency">HIGH URGENCY</span>
+          <div class="step-label">Step 1. Review the recommendation</div>
+          <div class="rec-headline" id="recHeadline">
+            Recommend Orange alert for Libjo, Pallocan Silangan and Cuta
+          </div>
+          <div class="rec-rationale" id="recRationale">
+            The river is at 4.62 m and is predicted to reach the 5.0 m FEWS alert level in about 3 h, and rain is 52 mm/hr, above the 30 mm/hr PAGASA red level.
+          </div>
+
+          <div class="target-mini-list" id="recTargetList">
+            <!-- Populated dynamically by JS -->
+          </div>
+
+          <div style="font-size:11px; color:var(--text-muted); margin-bottom:10px;">
+            Suggested actions are in the checklist below.
+          </div>
+
+          <div class="step-label">Step 2. Your name (recorded in the decision log)</div>
+          <input
+            type="text"
+            id="officialNameInput"
+            class="input-field"
+            placeholder="Type your name"
+            oninput="updateDutyName(this.value)"
+            style="margin-bottom:12px;"
+          />
+
+          <div class="step-label">Step 3. Decide</div>
+          <div class="decision-btn-row">
+            <button class="btn-decision btn-approve" onclick="handleApprove()">Approve</button>
+            <button class="btn-decision btn-slate" onclick="openDecisionDrawer('Modify')">Modify</button>
+            <button class="btn-decision btn-slate" onclick="openDecisionDrawer('Reject')">Reject</button>
+          </div>
+
+          <!-- Inline Drawer for Modify / Reject Reason -->
+          <div class="inline-drawer" id="decisionDrawer">
+            <div style="font-size:11.5px; font-weight:700; color:var(--cyan); margin-bottom:6px;" id="drawerTitle">
+              Modify Alert Level
             </div>
-            <div style="font-size:12px; margin-bottom:6px;">
-              <strong>Trigger:</strong> <span id="recTrigger">FEWS River Stage (4.62m, +0.35m/h) &amp; Red Rainfall (52mm/h)</span>
+
+            <div id="modifySelectWrap" style="margin-bottom:8px;">
+              <label style="display:block; font-size:11px; color:var(--text-secondary); margin-bottom:3px;">Select Adjusted Alert Level</label>
+              <select id="modifiedAlertSelect" class="input-field" style="padding:6px 8px;">
+                <option value="Red">Red Alert (Critical / Forced Evacuation)</option>
+                <option value="Orange">Orange Alert (High / Pre-emptive Evacuation)</option>
+                <option value="Yellow">Yellow Alert (Moderate / Preparedness)</option>
+              </select>
             </div>
-            <div style="font-size:12px; margin-bottom:6px;">
-              <strong>Priority Barangays:</strong> <span id="recBarangays">Wawa (82), Cuta (79), Sta. Clara (74), Poblacion (68)</span>
+
+            <div style="margin-bottom:8px;">
+              <label style="display:block; font-size:11px; color:var(--text-secondary); margin-bottom:3px;">Mandatory Justification Reason *</label>
+              <input type="text" id="drawerReasonInput" class="input-field" style="padding:6px 8px;" placeholder="e.g., Rainfall easing / Field validation..." />
             </div>
-            <div style="font-size:12px; color:#334155;" id="recReason">
-              <strong>SOP Rule #SOP-FL-03:</strong> Calumpang River projected to breach 5.0m alert level within 3 hours (72% LSTM probability) with 3 critical/high-risk riverside barangays.
+
+            <div style="display:flex; gap:6px; justify-content:flex-end;">
+              <button class="btn-decision btn-slate" style="padding:5px 10px;" onclick="closeDecisionDrawer()">Cancel</button>
+              <button class="btn-decision btn-approve" style="padding:5px 12px;" onclick="confirmDrawerDecision()">Save Decision</button>
             </div>
           </div>
 
-          <details>
-            <summary>SOP Action Checklist &amp; Alert Level Guide</summary>
-            <ul class="checklist">
-              <li><input type="checkbox" checked> <span>Activate Barangay DRRM Committees in Wawa, Cuta, and Sta. Clara.</span></li>
-              <li><input type="checkbox" checked> <span>Pre-position rescue boats and evacuation transport at Batangas City Sports Complex.</span></li>
-              <li><input type="checkbox"> <span>Issue pre-emptive evacuation advisory for low-lying riverbanks.</span></li>
-            </ul>
-            <div style="margin-top:8px; padding-top:6px; border-top:1px solid var(--border-light); font-size:11px; color:var(--text-muted);">
-              <strong>Guide:</strong> Yellow = Monitor &amp; Prepare | Orange = Pre-emptive Evacuation | Red = Forced Evacuation
+          <div class="feedback-toast" id="decisionFeedback"></div>
+
+          <details class="alert-guide-details">
+            <summary>&#9656; What do the alert levels mean?</summary>
+            <div class="guide-body">
+              <div><strong style="color:#fde047;">Yellow Alert (Moderate):</strong> Heavy rainfall / rising river trend. Monitor conditions and alert BDRRMCs for readiness.</div>
+              <div><strong style="color:#fbbf24;">Orange Alert (High):</strong> Threatening flood/landslide conditions (&gt;30 mm/hr rain or near-alert river stage). Conduct pre-emptive evacuation.</div>
+              <div><strong style="color:#f87171;">Red Alert (Critical):</strong> Severe flooding or imminent threshold breach (&ge;5.0 m). Execute forced evacuation and full emergency response.</div>
             </div>
           </details>
+        </section>
+
+        <!-- Action Checklist Card -->
+        <section class="panel">
+          <div class="panel-header" style="margin-bottom:4px;">
+            <div class="panel-title">ACTION CHECKLIST</div>
+            <span style="font-size:11px; color:var(--text-secondary); font-weight:600;" id="checklistCounter">0 of 4 done</span>
+          </div>
+
+          <div class="checklist-items" id="actionChecklistContainer">
+            <!-- Populated dynamically by JS -->
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- BOTTOM FULL-WIDTH PANEL: DECISION LOG -->
+    <section class="panel">
+      <div class="log-header-bar">
+        <div class="panel-title">DECISION LOG</div>
+        <div class="log-controls">
+          <input
+            type="text"
+            id="logSearchInput"
+            class="input-field"
+            style="width: 220px; padding: 6px 10px;"
+            placeholder="Search barangay, approver"
+            oninput="renderDecisionLog()"
+          />
+          <select id="logFilterSelect" class="input-field" style="width: 120px; padding: 6px 10px;" onchange="renderDecisionLog()">
+            <option value="All">All</option>
+            <option value="Red">Red</option>
+            <option value="Orange">Orange</option>
+            <option value="Yellow">Yellow</option>
+            <option value="Rejected">Rejected</option>
+          </select>
+          <button class="btn-decision btn-slate" style="padding: 6px 12px;" onclick="exportDecisionCsv()">Export CSV</button>
         </div>
+      </div>
 
-        <!-- STEP 2: Official Identification -->
-        <div class="step-box">
-          <div class="step-header">
-            <span class="step-num">2</span>
-            <span>Official Identification (No Login Required)</span>
-          </div>
-          <div class="form-group" style="margin-bottom:0;">
-            <label for="officialNameInput">CDRRMO Official on Duty *</label>
-            <input type="text" id="officialNameInput" placeholder="e.g., Engr. M. Santos" oninput="syncOfficialName(this.value)">
-          </div>
-        </div>
+      <div class="log-table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Date and time</th>
+              <th>Recommended</th>
+              <th>Decided</th>
+              <th>Barangays</th>
+              <th>Approver</th>
+              <th>Reason</th>
+            </tr>
+          </thead>
+          <tbody id="decisionLogBody">
+            <!-- Populated dynamically by JS -->
+          </tbody>
+        </table>
+      </div>
 
-        <!-- STEP 3: Decision Action -->
-        <div class="step-box" style="margin-bottom:0;">
-          <div class="step-header">
-            <span class="step-num">3</span>
-            <span>Record Decision</span>
-          </div>
-
-          <div class="form-group" id="modifyLevelGroup" style="display:none;">
-            <label for="modifiedLevelSelect">Select Modified Alert Level</label>
-            <select id="modifiedLevelSelect">
-              <option value="Red Alert">Red Alert (Critical / Forced Evacuation)</option>
-              <option value="Orange Alert" selected>Orange Alert (High / Pre-emptive Evacuation)</option>
-              <option value="Yellow Alert">Yellow Alert (Moderate / Preparedness)</option>
-              <option value="Normal / Monitoring">Normal / Routine Monitoring</option>
-            </select>
-          </div>
-
-          <div class="form-group">
-            <label for="decisionReasonInput">Remarks / Reason <span style="color:var(--text-light); font-weight:400;">(Required if modifying or rejecting)</span></label>
-            <textarea id="decisionReasonInput" rows="2" placeholder="Enter operational justification or field verification notes..."></textarea>
-          </div>
-
-          <div class="action-btns">
-            <button class="btn btn-approve" onclick="submitDecision('Approve')">&#10003; Approve</button>
-            <button class="btn btn-modify" onclick="handleModifyClick()">&#9998; Modify</button>
-            <button class="btn btn-reject" onclick="submitDecision('Reject')">&#10005; Reject</button>
-          </div>
-
-          <div id="decisionFeedback" class="validation-msg"></div>
-        </div>
-
+      <div class="disclaimer-footer">
+        Recommendations support the CDRRMO's decision. Alerts are issued by the CDRRMO outside this system. Barangay boundaries are approximate; the live system would load official boundaries and licensed map data. All values are sample data. The name typed by the official is recorded with each decision; there are no user accounts.
       </div>
     </section>
-  </div>
+  </main>
 
-  <!-- BOTTOM SECTION: Decision Log -->
-  <section class="card">
-    <div class="card-header">
-      <div class="card-title">&#128203; Official Decision Log (Audit Trail)</div>
-      <div class="log-controls">
-        <input type="text" id="logSearch" placeholder="Search barangay, official, or reason..." style="width:230px; padding:6px 10px;" oninput="renderDecisionLog()">
-        <select id="logFilter" style="width:160px; padding:6px 10px;" onchange="renderDecisionLog()">
-          <option value="ALL">All Alert Levels</option>
-          <option value="Red Alert">Red Alert</option>
-          <option value="Orange Alert">Orange Alert</option>
-          <option value="Yellow Alert">Yellow Alert</option>
-          <option value="Normal / Monitoring">Normal / Monitoring</option>
-        </select>
-        <button class="btn btn-secondary" style="padding:7px 12px;" onclick="exportLogCSV()">&#11015; Export CSV</button>
-      </div>
-    </div>
-    <div class="table-responsive">
-      <table>
-        <thead>
-          <tr>
-            <th>Timestamp (PST)</th>
-            <th>Recommended</th>
-            <th>Action</th>
-            <th>Final Alert Level</th>
-            <th>Target Barangays</th>
-            <th>Official on Duty</th>
-            <th>Reason / Remarks</th>
-          </tr>
-        </thead>
-        <tbody id="decisionLogBody">
-          <!-- Populated by JS -->
-        </tbody>
-      </table>
-    </div>
-  </section>
-</main>
+  <script>
+    // =========================================================================
+    // 1. STATE & THESIS DATASET (15 BATANGAS CITY BARANGAYS)
+    // =========================================================================
+    let isHeavyRainDemo = false;
+    let activeSensorTab = 'fews';
+    let activeMapLayer = 'overall';
+    let selectedBarangayId = 'libjo';
+    let activeDrawerMode = null; // 'Modify' | 'Reject'
+    let countdownSeconds = 137; // 2:17 initial countdown matching screenshot
 
-<script>
-  // --- STATE & THESIS DATASET ---
-  let isStormSimulation = false;
-  let currentLayer = 'overall';
-  let selectedBrgyId = 'wawa';
-  let modifyModeOpen = false;
-  let refreshSeconds = 300; // 5 minutes
+    // Leaflet Map State
+    let batangasMap = null;
+    let darkTileLayer = null;
+    let streetTileLayer = null;
+    let isDarkBasemap = true;
+    let barangayLayerGroup = null;
+    let sensorLayerGroup = null;
+    const BATANGAS_CENTER = [13.7565, 121.0645];
+    const BATANGAS_ZOOM = 13;
 
-  // 15 Monitored Barangays of Batangas City with GeoRiskPH Component Scores (0-100)
-  // Weights per Thesis Methodology: Hazard (0.40), Exposure (0.25), Vulnerability (0.20), Lack of Capacity (0.15)
-  const barangaysData = {
-    normal: [
-      { id: 'wawa', name: 'Wawa', coords: '175,245 225,235 235,275 195,295', labelPos: [203, 265], flood: 84, landslide: 15, exposure: 82, vulnerability: 78, capacity: 32 },
-      { id: 'cuta', name: 'Cuta', coords: '225,220 275,215 280,265 235,275', labelPos: [253, 245], flood: 81, landslide: 12, exposure: 85, vulnerability: 72, capacity: 38 },
-      { id: 'staclara', name: 'Sta. Clara', coords: '135,195 195,190 205,235 160,245', labelPos: [170, 218], flood: 76, landslide: 10, exposure: 80, vulnerability: 68, capacity: 42 },
-      { id: 'poblacion', name: 'Poblacion', coords: '195,165 255,165 255,215 205,220', labelPos: [228, 192], flood: 68, landslide: 10, exposure: 90, vulnerability: 55, capacity: 55 },
-      { id: 'calicanto', name: 'Calicanto', coords: '155,125 215,125 215,165 155,175', labelPos: [185, 148], flood: 62, landslide: 14, exposure: 74, vulnerability: 60, capacity: 48 },
-      { id: 'pallocan', name: 'Pallocan West', coords: '260,175 320,175 320,220 265,220', labelPos: [290, 198], flood: 58, landslide: 18, exposure: 76, vulnerability: 48, capacity: 58 },
-      { id: 'kumintang', name: 'Kumintang Ibaba', coords: '255,120 315,120 315,175 255,175', labelPos: [285, 148], flood: 52, landslide: 20, exposure: 72, vulnerability: 45, capacity: 62 },
-      { id: 'libjo', name: 'Libjo', coords: '280,220 355,220 355,275 280,275', labelPos: [318, 248], flood: 55, landslide: 34, exposure: 65, vulnerability: 58, capacity: 45 },
-      { id: 'ilijan', name: 'Ilijan', coords: '465,210 565,210 565,295 465,295', labelPos: [515, 268], flood: 25, landslide: 74, exposure: 54, vulnerability: 66, capacity: 35 },
-      { id: 'alangilan', name: 'Alangilan', coords: '245,45 325,45 325,115 245,115', labelPos: [285, 85], flood: 44, landslide: 22, exposure: 78, vulnerability: 42, capacity: 65 },
-      { id: 'bolbok', name: 'Bolbok', coords: '155,65 240,65 240,120 155,120', labelPos: [198, 92], flood: 46, landslide: 15, exposure: 68, vulnerability: 52, capacity: 54 },
-      { id: 'balagtas', name: 'Balagtas', coords: '215,10 305,10 305,45 215,45', labelPos: [260, 28], flood: 38, landslide: 18, exposure: 64, vulnerability: 44, capacity: 60 },
-      { id: 'tingga', name: 'Tingga Labac', coords: '335,55 435,55 435,125 335,125', labelPos: [385, 90], flood: 28, landslide: 54, exposure: 48, vulnerability: 55, capacity: 42 },
-      { id: 'gulod', name: 'Gulod Labac', coords: '330,130 420,130 420,195 330,195', labelPos: [375, 162], flood: 35, landslide: 42, exposure: 58, vulnerability: 49, capacity: 50 },
-      { id: 'sanisidro', name: 'San Isidro', coords: '360,200 455,200 455,275 360,275', labelPos: [408, 238], flood: 30, landslide: 38, exposure: 52, vulnerability: 50, capacity: 48 }
-    ],
-    storm: [
-      { id: 'wawa', name: 'Wawa', coords: '175,245 225,235 235,275 195,295', labelPos: [203, 265], flood: 96, landslide: 22, exposure: 82, vulnerability: 78, capacity: 32 },
-      { id: 'cuta', name: 'Cuta', coords: '225,220 275,215 280,265 235,275', labelPos: [253, 245], flood: 94, landslide: 18, exposure: 85, vulnerability: 72, capacity: 38 },
-      { id: 'staclara', name: 'Sta. Clara', coords: '135,195 195,190 205,235 160,245', labelPos: [170, 218], flood: 90, landslide: 15, exposure: 80, vulnerability: 68, capacity: 42 },
-      { id: 'poblacion', name: 'Poblacion', coords: '195,165 255,165 255,215 205,220', labelPos: [228, 192], flood: 85, landslide: 14, exposure: 90, vulnerability: 55, capacity: 55 },
-      { id: 'ilijan', name: 'Ilijan', coords: '465,210 565,210 565,295 465,295', labelPos: [515, 268], flood: 35, landslide: 92, exposure: 54, vulnerability: 66, capacity: 35 },
-      { id: 'calicanto', name: 'Calicanto', coords: '155,125 215,125 215,165 155,175', labelPos: [185, 148], flood: 78, landslide: 20, exposure: 74, vulnerability: 60, capacity: 48 },
-      { id: 'libjo', name: 'Libjo', coords: '280,220 355,220 355,275 280,275', labelPos: [318, 248], flood: 74, landslide: 48, exposure: 65, vulnerability: 58, capacity: 45 },
-      { id: 'pallocan', name: 'Pallocan West', coords: '260,175 320,175 320,220 265,220', labelPos: [290, 198], flood: 72, landslide: 24, exposure: 76, vulnerability: 48, capacity: 58 },
-      { id: 'tingga', name: 'Tingga Labac', coords: '335,55 435,55 435,125 335,125', labelPos: [385, 90], flood: 40, landslide: 76, exposure: 48, vulnerability: 55, capacity: 42 },
-      { id: 'kumintang', name: 'Kumintang Ibaba', coords: '255,120 315,120 315,175 255,175', labelPos: [285, 148], flood: 66, landslide: 28, exposure: 72, vulnerability: 45, capacity: 62 },
-      { id: 'bolbok', name: 'Bolbok', coords: '155,65 240,65 240,120 155,120', labelPos: [198, 92], flood: 62, landslide: 20, exposure: 68, vulnerability: 52, capacity: 54 },
-      { id: 'alangilan', name: 'Alangilan', coords: '245,45 325,45 325,115 245,115', labelPos: [285, 85], flood: 58, landslide: 30, exposure: 78, vulnerability: 42, capacity: 65 },
-      { id: 'gulod', name: 'Gulod Labac', coords: '330,130 420,130 420,195 330,195', labelPos: [375, 162], flood: 48, landslide: 60, exposure: 58, vulnerability: 49, capacity: 50 },
-      { id: 'sanisidro', name: 'San Isidro', coords: '360,200 455,200 455,275 360,275', labelPos: [408, 238], flood: 42, landslide: 55, exposure: 52, vulnerability: 50, capacity: 48 },
-      { id: 'balagtas', name: 'Balagtas', coords: '215,10 305,10 305,45 215,45', labelPos: [260, 28], flood: 50, landslide: 25, exposure: 64, vulnerability: 44, capacity: 60 }
-    ]
-  };
+    // 15 Monitored Barangays with real [Lat, Lng] geographic polygons around Batangas City
+    // AHP Weights per Methodology: Hazard (0.40), Exposure (0.25), Vulnerability (0.20), Lack of Capacity (0.15)
+    const barangays = [
+      {
+        id: 'libjo',
+        name: 'Libjo',
+        label: 'LIBJO',
+        coords: [
+          [13.7485, 121.0535], [13.7510, 121.0635], [13.7410, 121.0685],
+          [13.7330, 121.0600], [13.7385, 121.0515]
+        ],
+        normal: { overall: 82, flood: 86, landslide: 28, hazard: 92, exposure: 82, vulnerability: 74, capacity: 32 },
+        storm:  { overall: 91, flood: 96, landslide: 36, hazard: 98, exposure: 82, vulnerability: 74, capacity: 32 }
+      },
+      {
+        id: 'pallocan',
+        name: 'Pallocan Silangan',
+        label: 'PALLOCAN SILANGAN',
+        coords: [
+          [13.7605, 121.0615], [13.7615, 121.0745], [13.7515, 121.0755],
+          [13.7510, 121.0635]
+        ],
+        normal: { overall: 65, flood: 68, landslide: 22, hazard: 72, exposure: 78, vulnerability: 54, capacity: 58 },
+        storm:  { overall: 80, flood: 85, landslide: 29, hazard: 88, exposure: 78, vulnerability: 54, capacity: 58 }
+      },
+      {
+        id: 'cuta',
+        name: 'Cuta',
+        label: 'CUTA',
+        coords: [
+          [13.7555, 121.0455], [13.7565, 121.0555], [13.7475, 121.0535],
+          [13.7435, 121.0485], [13.7495, 121.0435]
+        ],
+        normal: { overall: 63, flood: 71, landslide: 15, hazard: 74, exposure: 76, vulnerability: 58, capacity: 64 },
+        storm:  { overall: 83, flood: 90, landslide: 20, hazard: 92, exposure: 76, vulnerability: 58, capacity: 64 }
+      },
+      {
+        id: 'alangilan',
+        name: 'Alangilan',
+        label: 'ALANGILAN',
+        coords: [
+          [13.7845, 121.0610], [13.7845, 121.0745], [13.7725, 121.0735],
+          [13.7725, 121.0605]
+        ],
+        normal: { overall: 49, flood: 52, landslide: 24, hazard: 54, exposure: 74, vulnerability: 44, capacity: 68 },
+        storm:  { overall: 64, flood: 69, landslide: 31, hazard: 71, exposure: 74, vulnerability: 44, capacity: 68 }
+      },
+      {
+        id: 'bolbok',
+        name: 'Bolbok',
+        label: 'BOLBOK',
+        coords: [
+          [13.7775, 121.0465], [13.7775, 121.0605], [13.7655, 121.0595],
+          [13.7655, 121.0460]
+        ],
+        normal: { overall: 46, flood: 50, landslide: 18, hazard: 51, exposure: 66, vulnerability: 48, capacity: 62 },
+        storm:  { overall: 61, flood: 67, landslide: 24, hazard: 68, exposure: 66, vulnerability: 48, capacity: 62 }
+      },
+      {
+        id: 'gulod',
+        name: 'Gulod Itaas',
+        label: 'GULOD ITAAS',
+        coords: [
+          [13.7725, 121.0645], [13.7725, 121.0785], [13.7625, 121.0780],
+          [13.7625, 121.0635]
+        ],
+        normal: { overall: 38, flood: 34, landslide: 44, hazard: 42, exposure: 52, vulnerability: 42, capacity: 65 },
+        storm:  { overall: 54, flood: 46, landslide: 62, hazard: 60, exposure: 52, vulnerability: 42, capacity: 65 }
+      },
+      {
+        id: 'tabangao',
+        name: 'Tabangao Ambulong',
+        label: 'TABANGAO AMBULONG',
+        coords: [
+          [13.7330, 121.0575], [13.7365, 121.0695], [13.7235, 121.0715],
+          [13.7225, 121.0585]
+        ],
+        normal: { overall: 36, flood: 41, landslide: 26, hazard: 40, exposure: 50, vulnerability: 44, capacity: 66 },
+        storm:  { overall: 52, flood: 58, landslide: 35, hazard: 57, exposure: 50, vulnerability: 44, capacity: 66 }
+      },
+      {
+        id: 'siranglupa',
+        name: 'Sirang Lupa',
+        label: 'SIRANG LUPA',
+        coords: [
+          [13.7465, 121.0735], [13.7485, 121.0885], [13.7385, 121.0895],
+          [13.7375, 121.0745]
+        ],
+        normal: { overall: 34, flood: 22, landslide: 48, hazard: 44, exposure: 42, vulnerability: 40, capacity: 64 },
+        storm:  { overall: 55, flood: 30, landslide: 72, hazard: 68, exposure: 42, vulnerability: 40, capacity: 64 }
+      },
+      {
+        id: 'sampaga',
+        name: 'Sampaga',
+        label: 'SAMPAGA',
+        coords: [
+          [13.7645, 121.0785], [13.7655, 121.0935], [13.7565, 121.0930],
+          [13.7565, 121.0780]
+        ],
+        normal: { overall: 32, flood: 35, landslide: 25, hazard: 36, exposure: 48, vulnerability: 38, capacity: 68 },
+        storm:  { overall: 46, flood: 51, landslide: 34, hazard: 50, exposure: 48, vulnerability: 38, capacity: 68 }
+      },
+      {
+        id: 'dumantay',
+        name: 'Dumantay',
+        label: 'DUMANTAY',
+        coords: [
+          [13.7765, 121.0785], [13.7765, 121.0945], [13.7655, 121.0940],
+          [13.7655, 121.0785]
+        ],
+        normal: { overall: 27, flood: 24, landslide: 32, hazard: 30, exposure: 44, vulnerability: 35, capacity: 70 },
+        storm:  { overall: 41, flood: 36, landslide: 48, hazard: 46, exposure: 44, vulnerability: 35, capacity: 70 }
+      },
+      {
+        id: 'domoclay',
+        name: 'Domoclay',
+        label: 'DOMOCLAY',
+        coords: [
+          [13.7565, 121.0765], [13.7565, 121.0955], [13.7475, 121.0945],
+          [13.7475, 121.0755]
+        ],
+        normal: { overall: 23, flood: 20, landslide: 28, hazard: 26, exposure: 38, vulnerability: 32, capacity: 72 },
+        storm:  { overall: 36, flood: 31, landslide: 42, hazard: 40, exposure: 38, vulnerability: 32, capacity: 72 }
+      },
+      {
+        id: 'sanisidro',
+        name: 'San Isidro',
+        label: 'SAN ISIDRO',
+        coords: [
+          [13.7395, 121.0685], [13.7385, 121.0795], [13.7275, 121.0805],
+          [13.7275, 121.0700]
+        ],
+        normal: { overall: 22, flood: 25, landslide: 19, hazard: 25, exposure: 40, vulnerability: 30, capacity: 74 },
+        storm:  { overall: 34, flood: 39, landslide: 28, hazard: 38, exposure: 40, vulnerability: 30, capacity: 74 }
+      },
+      {
+        id: 'malalim',
+        name: 'Malalim',
+        label: 'MALALIM',
+        coords: [
+          [13.7385, 121.0795], [13.7385, 121.0945], [13.7275, 121.0955],
+          [13.7275, 121.0805]
+        ],
+        normal: { overall: 19, flood: 14, landslide: 26, hazard: 22, exposure: 32, vulnerability: 31, capacity: 72 },
+        storm:  { overall: 32, flood: 22, landslide: 44, hazard: 38, exposure: 32, vulnerability: 31, capacity: 72 }
+      },
+      {
+        id: 'tulo',
+        name: 'Tulo',
+        label: 'TULO',
+        coords: [
+          [13.7635, 121.0955], [13.7635, 121.1125], [13.7525, 121.1115],
+          [13.7525, 121.0955]
+        ],
+        normal: { overall: 17, flood: 15, landslide: 21, hazard: 20, exposure: 30, vulnerability: 28, capacity: 75 },
+        storm:  { overall: 28, flood: 24, landslide: 35, hazard: 32, exposure: 30, vulnerability: 28, capacity: 75 }
+      },
+      {
+        id: 'condeitaas',
+        name: 'Conde Itaas',
+        label: 'CONDE ITAAS',
+        coords: [
+          [13.7425, 121.1015], [13.7425, 121.1185], [13.7295, 121.1185],
+          [13.7295, 121.1015]
+        ],
+        normal: { overall: 15, flood: 10, landslide: 24, hazard: 18, exposure: 26, vulnerability: 29, capacity: 74 },
+        storm:  { overall: 27, flood: 16, landslide: 42, hazard: 33, exposure: 26, vulnerability: 29, capacity: 74 }
+      }
+    ];
 
-  // Pre-populated Decision Log Entries
-  let decisionLog = [
-    {
-      timestamp: '2026-12-02 20:05:14 PST',
-      recommended: 'Orange Alert',
-      action: 'Approved',
-      finalLevel: 'Orange Alert',
-      barangays: 'Wawa, Cuta, Sta. Clara',
-      official: 'Engr. M. Santos',
-      reason: 'Confirmed rapid river rise at Calumpang Bridge; BDRRMC alerted.'
-    },
-    {
-      timestamp: '2026-12-02 17:30:02 PST',
-      recommended: 'Yellow Alert',
-      action: 'Approved',
-      finalLevel: 'Yellow Alert',
-      barangays: 'Wawa, Cuta, Poblacion',
-      official: 'J. Reyes',
-      reason: 'Continuous moderate-to-heavy rainfall in upland stations.'
+    // Checklist state
+    let checklistState = [
+      { text: 'Raise CDRRMO alert status to Orange', done: false },
+      { text: 'Alert barangay captains of Libjo, Pallocan Silangan and Cuta', done: false },
+      { text: 'Prepare evacuation centers', done: false },
+      { text: 'Pre-position rescue teams', done: false }
+    ];
+
+    // Decision Log rows matching screenshot
+    let decisionLogs = [
+      {
+        datetime: 'Nov 10, 2026 · 9:40 AM',
+        recommended: 'Orange',
+        decided: 'Orange',
+        barangays: 'Libjo, Pallocan Silangan',
+        approver: 'Official A',
+        reason: 'Approved as recommended'
+      },
+      {
+        datetime: 'Nov 9, 2026 · 4:15 PM',
+        recommended: 'Orange',
+        decided: 'Yellow',
+        barangays: 'Libjo',
+        approver: 'Official A',
+        reason: 'Modified: rainfall easing'
+      },
+      {
+        datetime: 'Nov 7, 2026 · 8:05 AM',
+        recommended: 'Yellow',
+        decided: 'Yellow',
+        barangays: 'Alangilan, Bolbok',
+        approver: 'Official B',
+        reason: 'Approved as recommended'
+      },
+      {
+        datetime: 'Nov 3, 2026 · 2:30 PM',
+        recommended: 'Red',
+        decided: 'Rejected',
+        barangays: 'Cuta',
+        approver: 'Official B',
+        reason: 'Rejected: sensor fault found'
+      }
+    ];
+
+    // =========================================================================
+    // 2. LIVE PHT CLOCK & AUTO-REFRESH COUNTDOWN
+    // =========================================================================
+    function updateClockAndTimer() {
+      const now = new Date();
+      const phtString = now.toLocaleTimeString('en-GB', {
+        timeZone: 'Asia/Manila',
+        hour12: false,
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit'
+      });
+      const clockEl = document.getElementById('phtClock');
+      if (clockEl) clockEl.textContent = `${phtString} PHT`;
+
+      if (countdownSeconds > 0) {
+        countdownSeconds--;
+      } else {
+        countdownSeconds = 300; // Reset to 5:00 refresh interval
+      }
+      const mins = Math.floor(countdownSeconds / 60);
+      const secs = String(countdownSeconds % 60).padStart(2, '0');
+      const refreshEl = document.getElementById('refreshCountdown');
+      if (refreshEl) refreshEl.textContent = `${mins}:${secs}`;
     }
-  ];
+    setInterval(updateClockAndTimer, 1000);
 
-  // --- HELPER FUNCTIONS ---
-  function computeGeoRiskScore(b) {
-    // Hazard combines max of flood/landslide indicator
-    const hazard = Math.max(b.flood, b.landslide);
-    const lackOfCapacity = 100 - b.capacity;
-    // AHP Weights: Hazard 0.40, Exposure 0.25, Vulnerability 0.20, Lack of Capacity 0.15
-    const score = (hazard * 0.40) + (b.exposure * 0.25) + (b.vulnerability * 0.20) + (lackOfCapacity * 0.15);
-    return Math.round(score);
-  }
-
-  function getActiveScore(b) {
-    if (currentLayer === 'flood') return b.flood;
-    if (currentLayer === 'landslide') return b.landslide;
-    return computeGeoRiskScore(b);
-  }
-
-  function getSeverityInfo(score) {
-    if (score >= 76) return { label: 'Critical', cls: 'sev-critical', fill: '#fca5a5' };
-    if (score >= 51) return { label: 'High', cls: 'sev-high', fill: '#fdba74' };
-    if (score >= 26) return { label: 'Moderate', cls: 'sev-moderate', fill: '#fde047' };
-    return { label: 'Low', cls: 'sev-low', fill: '#86efac' };
-  }
-
-  // --- CLOCK & REFRESH TIMER ---
-  function updateClocks() {
-    const now = new Date();
-    const options = { timeZone: 'Asia/Manila', hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' };
-    document.getElementById('pstClock').textContent = now.toLocaleTimeString('en-GB', options);
-
-    if (refreshSeconds > 0) {
-      refreshSeconds--;
-    } else {
-      refreshSeconds = 300;
-    }
-    const mins = String(Math.floor(refreshSeconds / 60)).padStart(2, '0');
-    const secs = String(refreshSeconds % 60).padStart(2, '0');
-    document.getElementById('refreshTimer').textContent = `${mins}:${secs}`;
-  }
-  setInterval(updateClocks, 1000);
-  updateClocks();
-
-  // --- LEFT PANEL: TABS & CHARTS ---
-  function switchSensorTab(tabName, btn) {
-    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-    document.getElementById('tab-fews').style.display = tabName === 'fews' ? 'block' : 'none';
-    document.getElementById('tab-rain').style.display = tabName === 'rain' ? 'block' : 'none';
-    document.getElementById('tab-landslide').style.display = tabName === 'landslide' ? 'block' : 'none';
-  }
-
-  function renderRiverChart() {
-    const svg = document.getElementById('riverChart');
-    const history = isStormSimulation
-      ? [3.85, 4.15, 4.48, 4.76, 4.94]
-      : [3.40, 3.65, 3.92, 4.27, 4.62];
-    const labels = ['-4h', '-3h', '-2h', '-1h', 'Now'];
-
-    // Y-axis maps 3.0m -> y=105, 5.5m -> y=15
-    const mapY = (val) => 105 - ((val - 3.0) / 2.5) * 90;
-    const alertY = mapY(5.0);
-
-    let pts = history.map((v, i) => `${35 + i * 62},${mapY(v)}`).join(' ');
-
-    let circles = history.map((v, i) => {
-      const cx = 35 + i * 62;
-      const cy = mapY(v);
-      return `
-        <circle cx="${cx}" cy="${cy}" r="4" fill="#1d4ed8" stroke="#fff" stroke-width="1.5"/>
-        <text x="${cx}" y="${cy - 8}" font-size="9.5" font-weight="700" fill="#1e293b" text-anchor="middle">${v.toFixed(2)}m</text>
-        <text x="${cx}" y="120" font-size="9.5" fill="#64748b" text-anchor="middle">${labels[i]}</text>
-      `;
-    }).join('');
-
-    svg.innerHTML = `
-      <line x1="25" y1="${alertY}" x2="295" y2="${alertY}" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="4 3"/>
-      <text x="295" y="${alertY - 4}" font-size="9" font-weight="700" fill="#dc2626" text-anchor="end">5.00m Alert</text>
-      <polyline fill="none" stroke="#2563eb" stroke-width="2.5" points="${pts}"/>
-      ${circles}
-    `;
-  }
-
-  function renderForecastPanel() {
-    const forecast = isStormSimulation
-      ? [
-          { hr: '+1h', val: 5.08, exceed: true },
-          { hr: '+2h', val: 5.26, exceed: true },
-          { hr: '+3h', val: 5.45, exceed: true },
-          { hr: '+4h', val: 5.52, exceed: true },
-          { hr: '+5h', val: 5.41, exceed: true },
-          { hr: '+6h', val: 5.20, exceed: true }
-        ]
-      : [
-          { hr: '+1h', val: 4.78, exceed: false },
-          { hr: '+2h', val: 4.91, exceed: false },
-          { hr: '+3h', val: 5.04, exceed: true },
-          { hr: '+4h', val: 5.12, exceed: true },
-          { hr: '+5h', val: 5.06, exceed: true },
-          { hr: '+6h', val: 4.95, exceed: false }
-        ];
-
-    const grid = document.getElementById('forecastGrid');
-    grid.innerHTML = forecast.map(f => `
-      <div class="f-cell ${f.exceed ? 'exceed' : ''}">
-        <div class="f-hr">${f.hr}</div>
-        <div class="f-val">${f.val.toFixed(2)}m</div>
-      </div>
-    `).join('');
-
-    document.getElementById('alertProbBadge').textContent = isStormSimulation ? '94% Alert Prob.' : '72% Alert Prob.';
-    document.getElementById('peakStage').textContent = isStormSimulation ? '5.52 m (+4h)' : '5.12 m (+4h)';
-    document.getElementById('timeToAlert').textContent = isStormSimulation ? '< 1 hour (Imminent)' : '~3 hours';
-    document.getElementById('modelConf').textContent = isStormSimulation ? '92.1%' : '89.4%';
-  }
-
-  // --- CENTER PANEL: MAP, RANKED LIST & BREAKDOWN ---
-  function setMapLayer(layer, btn) {
-    currentLayer = layer;
-    document.querySelectorAll('.layer-btn').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-    renderMapAndList();
-  }
-
-  function selectBarangay(id) {
-    selectedBrgyId = id;
-    renderMapAndList();
-  }
-
-  function renderMapAndList() {
-    const dataset = isStormSimulation ? barangaysData.storm : barangaysData.normal;
-    const polyGroup = document.getElementById('mapPolygons');
-
-    // Render SVG Polygons with color AND text labels (accessible per thesis spec)
-    polyGroup.innerHTML = dataset.map(b => {
-      const score = getActiveScore(b);
-      const sev = getSeverityInfo(score);
-      const isSelected = b.id === selectedBrgyId;
-      return `
-        <g onclick="selectBarangay('${b.id}')">
-          <polygon points="${b.coords}" fill="${sev.fill}" class="brgy-poly ${isSelected ? 'selected' : ''}" />
-          <text x="${b.labelPos[0]}" y="${b.labelPos[1] - 2}" class="brgy-label">${b.name}</text>
-          <text x="${b.labelPos[0]}" y="${b.labelPos[1] + 8}" class="brgy-sublabel">${sev.label.toUpperCase()} (${score})</text>
-        </g>
-      `;
-    }).join('');
-
-    // Sort Ranked List descending
-    const sorted = [...dataset].sort((a, b) => getActiveScore(b) - getActiveScore(a));
-    const listEl = document.getElementById('rankedList');
-    listEl.innerHTML = sorted.map((b, idx) => {
-      const score = getActiveScore(b);
-      const sev = getSeverityInfo(score);
-      const isSelected = b.id === selectedBrgyId;
-      return `
-        <div class="rank-item ${isSelected ? 'selected' : ''}" onclick="selectBarangay('${b.id}')">
-          <div>
-            <strong>#${idx + 1} ${b.name}</strong>
-            <div style="font-size:11px; color:var(--text-light);">Flood: ${b.flood} | Landslide: ${b.landslide}</div>
-          </div>
-          <span class="sev-pill ${sev.cls}">${sev.label} (${score})</span>
-        </div>
-      `;
-    }).join('');
-
-    // Render Selected Barangay GeoRiskPH Breakdown
-    const activeBrgy = dataset.find(b => b.id === selectedBrgyId) || sorted[0];
-    const overallScore = computeGeoRiskScore(activeBrgy);
-    const overallSev = getSeverityInfo(overallScore);
-    const hazardComp = Math.max(activeBrgy.flood, activeBrgy.landslide);
-    const lackCap = 100 - activeBrgy.capacity;
-
-    document.getElementById('breakdownCard').innerHTML = `
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; padding-bottom:6px; border-bottom:1px solid var(--border-light);">
-        <div>
-          <div style="font-size:11px; color:var(--text-light); font-weight:700;">GEORISKPH BREAKDOWN</div>
-          <strong style="font-size:15px;">Brgy. ${activeBrgy.name}</strong>
-        </div>
-        <span class="sev-pill ${overallSev.cls}">${overallSev.label}: ${overallScore}/100</span>
-      </div>
-
-      <div class="comp-row">
-        <div class="comp-label"><span>Hazard (Weight: 40%)</span><span>${hazardComp}/100</span></div>
-        <div class="comp-bar"><div class="comp-fill" style="width:${hazardComp}%; background:#dc2626;"></div></div>
-      </div>
-      <div class="comp-row">
-        <div class="comp-label"><span>Exposure (Weight: 25%)</span><span>${activeBrgy.exposure}/100</span></div>
-        <div class="comp-bar"><div class="comp-fill" style="width:${activeBrgy.exposure}%; background:#ea580c;"></div></div>
-      </div>
-      <div class="comp-row">
-        <div class="comp-label"><span>Vulnerability (Weight: 20%)</span><span>${activeBrgy.vulnerability}/100</span></div>
-        <div class="comp-bar"><div class="comp-fill" style="width:${activeBrgy.vulnerability}%; background:#d97706;"></div></div>
-      </div>
-      <div class="comp-row" style="margin-bottom:4px;">
-        <div class="comp-label"><span>Lack of Capacity (Weight: 15%)</span><span>${lackCap}/100</span></div>
-        <div class="comp-bar"><div class="comp-fill" style="width:${lackCap}%; background:#2563eb;"></div></div>
-      </div>
-      <div style="font-size:10.5px; color:var(--text-light); margin-top:6px;">
-        Evacuation Capacity Index: <strong>${activeBrgy.capacity}/100</strong> (AHP Weighted Model)
-      </div>
-    `;
-  }
-
-  // --- SIMULATION TOGGLE (FOR THESIS DEFENSE DEMO) ---
-  function toggleSimulation() {
-    isStormSimulation = !isStormSimulation;
-    const btn = document.getElementById('simToggleBtn');
-    const btnText = document.getElementById('simBtnText');
-
-    if (isStormSimulation) {
+    // =========================================================================
+    // 3. LEFT COLUMN: SENSOR CHARTS, 6-HR LSTM PREDICTION & COMBINED THREAT
+    // =========================================================================
+    function switchSensorTab(tab, btn) {
+      activeSensorTab = tab;
+      document.querySelectorAll('.sensor-tab').forEach(el => el.classList.remove('active'));
       btn.classList.add('active');
-      btnText.textContent = 'Reset to Baseline Scenario';
-      document.getElementById('fewsLevel').textContent = '4.94 m';
-      document.getElementById('fewsRise').textContent = '+0.52 m/hr';
-      document.getElementById('rainIntensity').textContent = '78 mm/h';
-      document.getElementById('rain1h').textContent = '78.0 mm';
-      document.getElementById('rain3h').textContent = '164.5 mm';
-      document.getElementById('soilMoisture').textContent = '91%';
-      document.getElementById('slopeShift').textContent = '7.8 mm';
-
-      document.getElementById('threatScore').textContent = '95 / 100';
-      document.getElementById('barFews').style.width = '50%';
-      document.getElementById('barRain').style.width = '28%';
-      document.getElementById('barLand').style.width = '17%';
-      document.getElementById('pctFews').textContent = '50';
-      document.getElementById('pctRain').textContent = '28';
-      document.getElementById('pctLand').textContent = '17';
-
-      const banner = document.getElementById('recBanner');
-      banner.className = 'alert-banner red';
-      document.getElementById('recAlertLevel').textContent = 'RED ALERT RECOMMENDED';
-      document.getElementById('recUrgency').textContent = 'CRITICAL URGENCY';
-      document.getElementById('recUrgency').className = 'sev-pill sev-critical';
-      document.getElementById('recTrigger').textContent = 'FEWS Near-Breach (4.94m) & Extreme Rainfall (78mm/h)';
-      document.getElementById('recBarangays').textContent = 'Wawa (88), Cuta (86), Sta. Clara (81), Poblacion (77), Ilijan (76)';
-      document.getElementById('recReason').innerHTML = '<strong>SOP Rule #SOP-FL-04:</strong> River stage within 0.06m of 5.0m alert threshold (94% LSTM breach probability within 1 hr). Immediate forced evacuation recommended.';
-      document.getElementById('modifiedLevelSelect').value = 'Red Alert';
-    } else {
-      btn.classList.remove('active');
-      btnText.textContent = 'Simulate Heavy Rain Event';
-      document.getElementById('fewsLevel').textContent = '4.62 m';
-      document.getElementById('fewsRise').textContent = '+0.35 m/hr';
-      document.getElementById('rainIntensity').textContent = '52 mm/h';
-      document.getElementById('rain1h').textContent = '52.0 mm';
-      document.getElementById('rain3h').textContent = '118.4 mm';
-      document.getElementById('soilMoisture').textContent = '84%';
-      document.getElementById('slopeShift').textContent = '4.2 mm';
-
-      document.getElementById('threatScore').textContent = '84 / 100';
-      document.getElementById('barFews').style.width = '45%';
-      document.getElementById('barRain').style.width = '25%';
-      document.getElementById('barLand').style.width = '14%';
-      document.getElementById('pctFews').textContent = '45';
-      document.getElementById('pctRain').textContent = '25';
-      document.getElementById('pctLand').textContent = '14';
-
-      const banner = document.getElementById('recBanner');
-      banner.className = 'alert-banner';
-      document.getElementById('recAlertLevel').textContent = 'ORANGE ALERT RECOMMENDED';
-      document.getElementById('recUrgency').textContent = 'HIGH URGENCY';
-      document.getElementById('recUrgency').className = 'sev-pill sev-high';
-      document.getElementById('recTrigger').textContent = 'FEWS River Stage (4.62m, +0.35m/h) & Red Rainfall (52mm/h)';
-      document.getElementById('recBarangays').textContent = 'Wawa (82), Cuta (79), Sta. Clara (74), Poblacion (68)';
-      document.getElementById('recReason').innerHTML = '<strong>SOP Rule #SOP-FL-03:</strong> Calumpang River projected to breach 5.0m alert level within 3 hours (72% LSTM probability) with 3 critical/high-risk riverside barangays.';
-      document.getElementById('modifiedLevelSelect').value = 'Orange Alert';
+      renderSensorPanel();
     }
 
-    renderRiverChart();
-    renderForecastPanel();
-    renderMapAndList();
-  }
+    function renderSensorPanel() {
+      const titleEl = document.getElementById('sensorTitle');
+      const subEl = document.getElementById('sensorSubtitle');
+      const locEl = document.getElementById('sensorLocation');
+      const metricsEl = document.getElementById('sensorMetricsGrid');
+      const svgEl = document.getElementById('sensorChartSvg');
 
-  // --- RIGHT PANEL: DECISION WORKFLOW ---
-  function syncOfficialName(val) {
-    const clean = val.trim();
-    document.getElementById('headerOfficialName').textContent = clean || 'Not Set';
-  }
+      let points = [];
+      let threshold = 5.0;
+      let maxVal = 6.0;
+      let lineColor = '#38bdf8';
+      let threshLabel = 'Alert 5.0 m';
 
-  function handleModifyClick() {
-    const group = document.getElementById('modifyLevelGroup');
-    if (!modifyModeOpen) {
-      group.style.display = 'block';
-      modifyModeOpen = true;
-      showFeedback('Select the adjusted alert level above, enter a reason, then click Modify again to confirm.', 'error');
-    } else {
-      submitDecision('Modify');
+      if (activeSensorTab === 'fews') {
+        const cur = isHeavyRainDemo ? '4.94 m' : '4.62 m';
+        const rise = isHeavyRainDemo ? '+0.58 m in last hour' : '+0.35 m in last hour';
+        const rain = isHeavyRainDemo ? '78 mm/hr' : '52 mm/hr';
+
+        titleEl.textContent = 'FEWS STREAM GAUGE #1';
+        subEl.textContent = `Now ${cur} · Alert level 5.0 m`;
+        locEl.textContent = 'Calumpang River sensor (illustrative location)';
+
+        points = isHeavyRainDemo ? [2.6, 3.2, 3.85, 4.36, 4.94] : [2.1, 2.75, 3.45, 4.27, 4.62];
+        threshold = 5.0;
+        maxVal = 5.8;
+        lineColor = '#38bdf8';
+        threshLabel = 'Alert 5.0 m';
+
+        metricsEl.innerHTML = `
+          <div class="metric-tile">
+            <div class="metric-tile-label">CURRENT LEVEL</div>
+            <div class="metric-tile-val ${isHeavyRainDemo ? 'crit' : ''}">${isHeavyRainDemo ? '4.94 meters' : '4.62 meters'}</div>
+            <div class="metric-tile-note">${rise}</div>
+          </div>
+          <div class="metric-tile">
+            <div class="metric-tile-label">RAIN INTENSITY</div>
+            <div class="metric-tile-val ${isHeavyRainDemo ? 'crit' : 'warn'}">${rain}</div>
+            <div class="metric-tile-note">Above the 30 mm/hr red level</div>
+          </div>
+        `;
+      } else if (activeSensorTab === 'rain') {
+        const curRain = isHeavyRainDemo ? '78 mm/hr' : '52 mm/hr';
+        const tot24 = isHeavyRainDemo ? '248 mm' : '164 mm';
+
+        titleEl.textContent = 'RAIN GAUGE STATION #2';
+        subEl.textContent = `Now ${curRain} · PAGASA Red level 30 mm/hr`;
+        locEl.textContent = 'Alangilan / Upland watershed gauge (illustrative)';
+
+        points = isHeavyRainDemo ? [18, 32, 49, 64, 78] : [12, 22, 34, 45, 52];
+        threshold = 30;
+        maxVal = 85;
+        lineColor = '#2dd4bf';
+        threshLabel = 'Red 30 mm/hr';
+
+        metricsEl.innerHTML = `
+          <div class="metric-tile">
+            <div class="metric-tile-label">HOURLY RAINFALL</div>
+            <div class="metric-tile-val ${isHeavyRainDemo ? 'crit' : 'warn'}">${curRain}</div>
+            <div class="metric-tile-note">Torrential rain advisory</div>
+          </div>
+          <div class="metric-tile">
+            <div class="metric-tile-label">24-HR CUMULATIVE</div>
+            <div class="metric-tile-val">${tot24}</div>
+            <div class="metric-tile-note neutral">Soil saturation high</div>
+          </div>
+        `;
+      } else {
+        const tilt = isHeavyRainDemo ? '18.4 mm' : '11.2 mm';
+        const moist = isHeavyRainDemo ? '89%' : '76%';
+
+        titleEl.textContent = 'LANDSLIDE SLOPE SENSOR #3';
+        subEl.textContent = `Displacement ${tilt} · Threshold 15.0 mm`;
+        locEl.textContent = 'Sirang Lupa / Upland slope monitor (Delayed 12 min)';
+
+        points = isHeavyRainDemo ? [5.0, 8.2, 11.5, 14.8, 18.4] : [3.2, 5.1, 7.4, 9.5, 11.2];
+        threshold = 15.0;
+        maxVal = 22.0;
+        lineColor = '#f59e0b';
+        threshLabel = 'Alert 15.0 mm';
+
+        metricsEl.innerHTML = `
+          <div class="metric-tile">
+            <div class="metric-tile-label">SLOPE SHIFT</div>
+            <div class="metric-tile-val ${isHeavyRainDemo ? 'crit' : 'warn'}">${tilt}</div>
+            <div class="metric-tile-note">${isHeavyRainDemo ? 'Exceeds critical threshold' : 'Approaching 15.0 mm limit'}</div>
+          </div>
+          <div class="metric-tile">
+            <div class="metric-tile-label">SOIL MOISTURE</div>
+            <div class="metric-tile-val">${moist}</div>
+            <div class="metric-tile-note neutral">Last valid reading held</div>
+          </div>
+        `;
+      }
+
+      // Render SVG Line Chart
+      const times = ['15:00', '16:00', '17:00', '18:00', '19:00'];
+      const padL = 28, padR = 14, padT = 16, padB = 22;
+      const w = 300 - padL - padR;
+      const h = 120 - padT - padB;
+
+      const getX = i => padL + (i / (points.length - 1)) * w;
+      const getY = val => padT + h - (Math.min(val, maxVal) / maxVal) * h;
+
+      const threshY = getY(threshold);
+      const polyCoords = points.map((v, i) => `${getX(i).toFixed(1)},${getY(v).toFixed(1)}`).join(' ');
+      const areaCoords = `${padL},${padT + h} ${polyCoords} ${padL + w},${padT + h}`;
+
+      svgEl.innerHTML = `
+        <defs>
+          <linearGradient id="sensorAreaGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="${lineColor}" stop-opacity="0.32" />
+            <stop offset="100%" stop-color="${lineColor}" stop-opacity="0.0" />
+          </linearGradient>
+        </defs>
+        <line x1="${padL}" y1="${padT + h}" x2="${padL + w}" y2="${padT + h}" stroke="#1e3250" stroke-width="1" />
+        <line x1="${padL}" y1="${threshY.toFixed(1)}" x2="${padL + w}" y2="${threshY.toFixed(1)}" stroke="#ef4444" stroke-width="1.3" stroke-dasharray="4 3" />
+        <text x="${padL + w}" y="${(threshY - 4).toFixed(1)}" fill="#f87171" font-size="9" font-weight="700" text-anchor="end">${threshLabel}</text>
+        <polygon points="${areaCoords}" fill="url(#sensorAreaGrad)" />
+        <polyline points="${polyCoords}" fill="none" stroke="${lineColor}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+        ${points.map((v, i) => `
+          <circle cx="${getX(i).toFixed(1)}" cy="${getY(v).toFixed(1)}" r="3.2" fill="#0f1928" stroke="${lineColor}" stroke-width="2" />
+          <text x="${getX(i).toFixed(1)}" y="114" fill="#64748b" font-size="9" text-anchor="middle">${times[i]}</text>
+        `).join('')}
+        <text x="4" y="${(padT + 6).toFixed(1)}" fill="#64748b" font-size="8.5">${maxVal}</text>
+        <text x="4" y="${(padT + h).toFixed(1)}" fill="#64748b" font-size="8.5">0</text>
+      `;
     }
-  }
 
-  function showFeedback(msg, type) {
-    const el = document.getElementById('decisionFeedback');
-    el.textContent = msg;
-    el.className = `validation-msg ${type}`;
-  }
+    function renderForecastChart() {
+      const probEl = document.getElementById('floodProbValue');
+      const capEl = document.getElementById('forecastCaption');
+      const svgEl = document.getElementById('forecastChartSvg');
 
-  function submitDecision(actionType) {
-    const official = document.getElementById('officialNameInput').value.trim();
-    const reason = document.getElementById('decisionReasonInput').value.trim();
-    const recText = isStormSimulation ? 'Red Alert' : 'Orange Alert';
-    const targetBrgys = isStormSimulation ? 'Wawa, Cuta, Sta. Clara, Poblacion, Ilijan' : 'Wawa, Cuta, Sta. Clara, Poblacion';
+      const prob = isHeavyRainDemo ? '94%' : '72%';
+      probEl.textContent = prob;
+      probEl.className = isHeavyRainDemo ? 'prob-number crit' : 'prob-number';
 
-    if (!official) {
-      showFeedback('Validation Error: Please enter the name of the CDRRMO Official on Duty in Step 2.', 'error');
-      return;
+      capEl.textContent = isHeavyRainDemo
+        ? 'Peak 5.48 m at +3 h. Predicted to breach the 5.0 m alert level within 1 h.'
+        : 'Peak 5.12 m at +4 h. It is predicted to reach the 5.0 m alert level in about 3 h.';
+
+      const labels = ['Now', '+1 h', '+2 h', '+3 h', '+4 h', '+5 h', '+6 h'];
+      const values = isHeavyRainDemo
+        ? [4.94, 5.15, 5.34, 5.48, 5.40, 5.26, 5.10]
+        : [4.62, 4.78, 4.92, 5.04, 5.12, 5.06, 4.95];
+
+      const maxVal = 5.8;
+      const minVal = 4.0;
+      const padL = 16, padR = 16, padT = 16, padB = 20;
+      const w = 300 - padL - padR;
+      const h = 105 - padT - padB;
+
+      const getX = i => padL + (i / (values.length - 1)) * w;
+      const getY = val => padT + h - ((val - minVal) / (maxVal - minVal)) * h;
+
+      const threshY = getY(5.0);
+      const polyCoords = values.map((v, i) => `${getX(i).toFixed(1)},${getY(v).toFixed(1)}`).join(' ');
+      const strokeCol = isHeavyRainDemo ? '#ef4444' : '#f59e0b';
+
+      svgEl.innerHTML = `
+        <line x1="${padL}" y1="${threshY.toFixed(1)}" x2="${padL + w}" y2="${threshY.toFixed(1)}" stroke="#ef4444" stroke-width="1.2" stroke-dasharray="3 3" />
+        <text x="${padL + w}" y="${(threshY - 4).toFixed(1)}" fill="#f87171" font-size="8.5" font-weight="700" text-anchor="end">Alert level 5.0 m</text>
+        <polyline points="${polyCoords}" fill="none" stroke="${strokeCol}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+        ${values.map((v, i) => `
+          <circle cx="${getX(i).toFixed(1)}" cy="${getY(v).toFixed(1)}" r="3" fill="#0f1928" stroke="${strokeCol}" stroke-width="2" />
+          <text x="${getX(i).toFixed(1)}" y="99" fill="#64748b" font-size="8.5" text-anchor="middle">${labels[i]}</text>
+        `).join('')}
+      `;
     }
 
-    if ((actionType === 'Modify' || actionType === 'Reject') && !reason) {
-      showFeedback(`Validation Error: A justification reason is required when choosing to ${actionType.toUpperCase()} a recommendation.`, 'error');
-      return;
+    function renderThreatIndex() {
+      const score = isHeavyRainDemo ? 95 : 84;
+      document.getElementById('threatScoreDisplay').textContent = `${score} / 100`;
+      document.getElementById('threatBarFill').style.width = `${score}%`;
+      document.getElementById('threatFewsLabel').textContent = isHeavyRainDemo ? 'Critical' : 'High';
+      document.getElementById('threatRainLabel').textContent = isHeavyRainDemo ? 'Extreme' : 'Torrential';
+      document.getElementById('threatLandLabel').textContent = isHeavyRainDemo ? 'High' : 'Elevated';
     }
 
-    let finalLevel = recText;
-    let actionLabel = 'Approved';
-
-    if (actionType === 'Modify') {
-      finalLevel = document.getElementById('modifiedLevelSelect').value;
-      actionLabel = 'Modified';
-    } else if (actionType === 'Reject') {
-      finalLevel = 'No Alert Issued (Rejected)';
-      actionLabel = 'Rejected';
+    // =========================================================================
+    // 4. CENTER COLUMN: INTERACTIVE LEAFLET MAP, COMPONENT BREAKDOWN & RANKED LIST
+    // =========================================================================
+    function getSeverityMeta(score) {
+      if (score >= 76) {
+        return {
+          label: 'Critical',
+          badgeCls: 'badge-red',
+          hexColor: '#ef4444'
+        };
+      }
+      if (score >= 51) {
+        return {
+          label: 'High',
+          badgeCls: 'badge-orange',
+          hexColor: '#f59e0b'
+        };
+      }
+      if (score >= 26) {
+        return {
+          label: 'Moderate',
+          badgeCls: 'badge-yellow',
+          hexColor: '#eab308'
+        };
+      }
+      return {
+        label: 'Low',
+        badgeCls: 'badge-green',
+        hexColor: '#10b981'
+      };
     }
 
-    const now = new Date();
-    const ts = now.toLocaleString('en-CA', { timeZone: 'Asia/Manila', hour12: false }).replace(',', '') + ' PST';
+    function getBrgyMetrics(b) {
+      return isHeavyRainDemo ? b.storm : b.normal;
+    }
 
-    decisionLog.unshift({
-      timestamp: ts,
-      recommended: recText,
-      action: actionLabel,
-      finalLevel: finalLevel,
-      barangays: targetBrgys,
-      official: official,
-      reason: reason || 'Concurred with AI & SOP recommendation.'
-    });
+    function getLayerScore(b) {
+      const m = getBrgyMetrics(b);
+      if (activeMapLayer === 'flood') return m.flood;
+      if (activeMapLayer === 'landslide') return m.landslide;
+      return m.overall;
+    }
 
-    // Reset modify UI & reason box
-    modifyModeOpen = false;
-    document.getElementById('modifyLevelGroup').style.display = 'none';
-    document.getElementById('decisionReasonInput').value = '';
+    function initLeafletMap() {
+      if (batangasMap || typeof L === 'undefined') return;
 
+      batangasMap = L.map('batangasLeafletMap', {
+        center: BATANGAS_CENTER,
+        zoom: BATANGAS_ZOOM,
+        zoomControl: false
+      });
+
+      L.control.zoom({ position: 'topright' }).addTo(batangasMap);
+
+      // CartoDB Dark Matter Tiles (Matches Dark-Navy Command Center UI)
+      darkTileLayer = L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+        attribution: '&copy; OpenStreetMap &copy; CARTO',
+        subdomains: 'abcd',
+        maxZoom: 19
+      });
+
+      // OpenStreetMap Standard Street Tiles (Alternative toggle for panel demos)
+      streetTileLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; OpenStreetMap contributors',
+        maxZoom: 19
+      });
+
+      darkTileLayer.addTo(batangasMap);
+
+      barangayLayerGroup = L.layerGroup().addTo(batangasMap);
+      sensorLayerGroup = L.layerGroup().addTo(batangasMap);
+
+      // Add Realistic Sensor Markers along Calumpang River & Upland Slopes
+      const fewsIcon = L.divIcon({
+        className: '',
+        html: `<div style="width:13px;height:13px;border-radius:50%;background:#38bdf8;border:2px solid #08101c;box-shadow:0 0 8px #38bdf8;"></div>`,
+        iconSize: [13, 13],
+        iconAnchor: [6.5, 6.5]
+      });
+
+      const rainIcon = L.divIcon({
+        className: '',
+        html: `<div style="width:12px;height:12px;transform:rotate(45deg);background:#2dd4bf;border:2px solid #08101c;box-shadow:0 0 8px #2dd4bf;"></div>`,
+        iconSize: [12, 12],
+        iconAnchor: [6, 6]
+      });
+
+      const landslideIcon = L.divIcon({
+        className: '',
+        html: `<div style="width:0;height:0;border-left:7px solid transparent;border-right:7px solid transparent;border-bottom:13px solid #f59e0b;filter:drop-shadow(0 0 4px #08101c);"></div>`,
+        iconSize: [14, 13],
+        iconAnchor: [7, 7]
+      });
+
+      L.marker([13.7558, 121.0612], { icon: fewsIcon })
+        .bindPopup('<strong>FEWS Stream Gauge #1</strong><br/>Calumpang River Bridge<br/>Alert Threshold: 5.0 m')
+        .addTo(sensorLayerGroup);
+
+      L.marker([13.7760, 121.0665], { icon: rainIcon })
+        .bindPopup('<strong>Rain Gauge #2</strong><br/>Alangilan / Upland Station<br/>PAGASA Red Threshold: 30 mm/hr')
+        .addTo(sensorLayerGroup);
+
+      L.marker([13.7425, 121.0815], { icon: landslideIcon })
+        .bindPopup('<strong>Landslide Sensor #3</strong><br/>Sirang Lupa Slope Monitor<br/>Status: Delayed 12 min')
+        .addTo(sensorLayerGroup);
+    }
+
+    function toggleBasemapStyle() {
+      if (!batangasMap) return;
+      const btn = document.getElementById('basemapToggleBtn');
+      if (isDarkBasemap) {
+        batangasMap.removeLayer(darkTileLayer);
+        streetTileLayer.addTo(batangasMap);
+        btn.textContent = 'Dark Map';
+        isDarkBasemap = false;
+      } else {
+        batangasMap.removeLayer(streetTileLayer);
+        darkTileLayer.addTo(batangasMap);
+        btn.textContent = 'Streets Map';
+        isDarkBasemap = true;
+      }
+    }
+
+    function resetBatangasMapView() {
+      if (!batangasMap) return;
+      batangasMap.setView(BATANGAS_CENTER, BATANGAS_ZOOM);
+    }
+
+    function setMapLayer(layer, btn) {
+      activeMapLayer = layer;
+      document.querySelectorAll('.layer-pill').forEach(el => el.classList.remove('active'));
+      btn.classList.add('active');
+      renderMapAndPanels();
+    }
+
+    function selectBarangay(id, panToPoly = false) {
+      selectedBarangayId = id;
+      renderMapAndPanels(panToPoly);
+    }
+
+    function renderMapAndPanels(panToSelected = false) {
+      if (!batangasMap) initLeafletMap();
+
+      // 1. Render Interactive Barangay Polygons & Permanent Text Labels on Leaflet Map
+      if (barangayLayerGroup) {
+        barangayLayerGroup.clearLayers();
+
+        barangays.forEach(b => {
+          const score = getLayerScore(b);
+          const sev = getSeverityMeta(score);
+          const isSel = b.id === selectedBarangayId;
+
+          const polygon = L.polygon(b.coords, {
+            color: isSel ? '#2dd4bf' : sev.hexColor,
+            weight: isSel ? 3 : 1.5,
+            fillColor: sev.hexColor,
+            fillOpacity: isSel ? 0.52 : 0.36
+          });
+
+          polygon.bindTooltip(
+            `${b.label}<br/><span style="color:${sev.hexColor};">${sev.label} ${score}</span>`,
+            {
+              permanent: true,
+              direction: 'center',
+              className: isSel ? 'brgy-map-tooltip selected-tip' : 'brgy-map-tooltip'
+            }
+          );
+
+          polygon.on('click', () => {
+            selectBarangay(b.id, false);
+          });
+
+          polygon.addTo(barangayLayerGroup);
+
+          if (isSel && panToSelected && batangasMap) {
+            batangasMap.panTo(polygon.getBounds().getCenter());
+          }
+        });
+      }
+
+      // 2. Render Ranked List (Sorted Descending by Active Layer Score)
+      const sorted = [...barangays].sort((a, b) => getLayerScore(b) - getLayerScore(a));
+      const rankedContainer = document.getElementById('rankedBarangaysList');
+
+      rankedContainer.innerHTML = sorted.map((b, idx) => {
+        const score = getLayerScore(b);
+        const sev = getSeverityMeta(score);
+        const isSel = b.id === selectedBarangayId;
+        return `
+          <div class="rank-row ${isSel ? 'selected' : ''}" onclick="selectBarangay('${b.id}', true)">
+            <span class="rank-name">${idx + 1}. ${b.name}</span>
+            <span class="badge ${sev.badgeCls}">${sev.label} ${score}</span>
+          </div>
+        `;
+      }).join('');
+
+      // 3. Render Selected Barangay Component Breakdown
+      const activeBrgy = barangays.find(b => b.id === selectedBarangayId) || sorted[0];
+      const metrics = getBrgyMetrics(activeBrgy);
+      const overallSev = getSeverityMeta(metrics.overall);
+
+      document.getElementById('breakdownPanel').innerHTML = `
+        <div class="breakdown-header">
+          <div class="breakdown-brgy-name">${activeBrgy.name}</div>
+          <span class="badge ${overallSev.badgeCls}">${overallSev.label} ${metrics.overall}</span>
+        </div>
+        <div class="panel-sub">Overall risk score, 0 to 100</div>
+
+        <div class="comp-list">
+          <div>
+            <div class="comp-item-top"><span>Hazard</span><span>${metrics.hazard}</span></div>
+            <div class="comp-track"><div class="comp-bar" style="width:${metrics.hazard}%;"></div></div>
+          </div>
+          <div>
+            <div class="comp-item-top"><span>Exposure</span><span>${metrics.exposure}</span></div>
+            <div class="comp-track"><div class="comp-bar" style="width:${metrics.exposure}%;"></div></div>
+          </div>
+          <div>
+            <div class="comp-item-top"><span>Vulnerability</span><span>${metrics.vulnerability}</span></div>
+            <div class="comp-track"><div class="comp-bar" style="width:${metrics.vulnerability}%;"></div></div>
+          </div>
+          <div>
+            <div class="comp-item-top"><span>Capacity</span><span>${metrics.capacity}</span></div>
+            <div class="comp-track"><div class="comp-bar capacity" style="width:${metrics.capacity}%;"></div></div>
+          </div>
+        </div>
+
+        <div style="font-size:11px; color:var(--text-muted); margin-top:6px;">
+          Higher capacity lowers the risk.
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 5. RIGHT COLUMN: RECOMMENDED ALERT, DECISION & CHECKLIST
+    // =========================================================================
+    function updateDutyName(val) {
+      const trimmed = val.trim();
+      document.getElementById('dutyHeaderBadge').textContent = trimmed
+        ? `On duty: ${trimmed}`
+        : 'On duty: name not entered';
+    }
+
+    function renderRecommendationCard() {
+      const sorted = [...barangays].sort((a, b) => getBrgyMetrics(b).overall - getBrgyMetrics(a).overall);
+      const top3 = sorted.slice(0, 3);
+
+      const recLevel = isHeavyRainDemo ? 'Red' : 'Orange';
+      document.getElementById('recHeadline').textContent =
+        `Recommend ${recLevel} alert for ${top3[0].name}, ${top3[1].name} and ${top3[2].name}`;
+
+      document.getElementById('recRationale').textContent = isHeavyRainDemo
+        ? 'The river is at 4.94 m and is predicted to breach the 5.0 m FEWS alert level within 1 h, and rain is 78 mm/hr (extreme torrential threshold).'
+        : 'The river is at 4.62 m and is predicted to reach the 5.0 m FEWS alert level in about 3 h, and rain is 52 mm/hr, above the 30 mm/hr PAGASA red level.';
+
+      document.getElementById('recTargetList').innerHTML = top3.map((b, i) => {
+        const sc = getBrgyMetrics(b).overall;
+        const sev = getSeverityMeta(sc);
+        return `
+          <div class="target-mini-item">
+            <span>${i + 1}. ${b.name}</span>
+            <span class="badge ${sev.badgeCls}">${sev.label} ${sc}</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderChecklist() {
+      const container = document.getElementById('actionChecklistContainer');
+      const doneCount = checklistState.filter(c => c.done).length;
+      document.getElementById('checklistCounter').textContent = `${doneCount} of ${checklistState.length} done`;
+
+      container.innerHTML = checklistState.map((item, idx) => `
+        <label class="check-card ${item.done ? 'done' : ''}">
+          <input type="checkbox" ${item.done ? 'checked' : ''} onchange="toggleChecklistItem(${idx})" />
+          <span>${item.text}</span>
+        </label>
+      `).join('');
+    }
+
+    function toggleChecklistItem(idx) {
+      checklistState[idx].done = !checklistState[idx].done;
+      renderChecklist();
+    }
+
+    function showFeedbackToast(msg, type) {
+      const el = document.getElementById('decisionFeedback');
+      el.textContent = msg;
+      el.className = `feedback-toast ${type}`;
+    }
+
+    function formatDecisionTimestamp() {
+      const now = new Date();
+      const datePart = now.toLocaleDateString('en-US', {
+        timeZone: 'Asia/Manila',
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric'
+      });
+      const timePart = now.toLocaleTimeString('en-US', {
+        timeZone: 'Asia/Manila',
+        hour: 'numeric',
+        minute: '2-digit',
+        hour12: true
+      });
+      return `${datePart} · ${timePart}`;
+    }
+
+    function getCurrentTopBarangaysString() {
+      const sorted = [...barangays].sort((a, b) => getBrgyMetrics(b).overall - getBrgyMetrics(a).overall);
+      return sorted.slice(0, 3).map(b => b.name).join(', ');
+    }
+
+    function handleApprove() {
+      const official = document.getElementById('officialNameInput').value.trim();
+      if (!official) {
+        showFeedbackToast('Please enter your name in Step 2 before recording a decision.', 'error');
+        document.getElementById('officialNameInput').focus();
+        return;
+      }
+
+      closeDecisionDrawer();
+      const recLevel = isHeavyRainDemo ? 'Red' : 'Orange';
+
+      decisionLogs.unshift({
+        datetime: formatDecisionTimestamp(),
+        recommended: recLevel,
+        decided: recLevel,
+        barangays: getCurrentTopBarangaysString(),
+        approver: official,
+        reason: 'Approved as recommended'
+      });
+
+      renderDecisionLog();
+      showFeedbackToast(`Decision logged: ${recLevel} alert approved by ${official}.`, 'success');
+    }
+
+    function openDecisionDrawer(mode) {
+      const official = document.getElementById('officialNameInput').value.trim();
+      if (!official) {
+        showFeedbackToast('Please enter your name in Step 2 before modifying or rejecting.', 'error');
+        document.getElementById('officialNameInput').focus();
+        return;
+      }
+
+      activeDrawerMode = mode;
+      const drawer = document.getElementById('decisionDrawer');
+      const title = document.getElementById('drawerTitle');
+      const selectWrap = document.getElementById('modifySelectWrap');
+      const reasonInput = document.getElementById('drawerReasonInput');
+
+      drawer.classList.add('open');
+      reasonInput.value = '';
+      if (mode === 'Modify') {
+        title.textContent = 'Modify Recommended Alert Level';
+        selectWrap.style.display = 'block';
+        document.getElementById('modifiedAlertSelect').value = isHeavyRainDemo ? 'Orange' : 'Yellow';
+      } else {
+        title.textContent = 'Reject Alert Recommendation';
+        selectWrap.style.display = 'none';
+      }
+      reasonInput.focus();
+    }
+
+    function closeDecisionDrawer() {
+      activeDrawerMode = null;
+      document.getElementById('decisionDrawer').classList.remove('open');
+    }
+
+    function confirmDrawerDecision() {
+      const official = document.getElementById('officialNameInput').value.trim();
+      const reason = document.getElementById('drawerReasonInput').value.trim();
+
+      if (!reason) {
+        showFeedbackToast(`A reason is required to ${activeDrawerMode.toLowerCase()} the recommendation.`, 'error');
+        return;
+      }
+
+      const recLevel = isHeavyRainDemo ? 'Red' : 'Orange';
+      let decidedVal = 'Rejected';
+      let formattedReason = `Rejected: ${reason}`;
+
+      if (activeDrawerMode === 'Modify') {
+        decidedVal = document.getElementById('modifiedAlertSelect').value;
+        formattedReason = `Modified: ${reason}`;
+      }
+
+      decisionLogs.unshift({
+        datetime: formatDecisionTimestamp(),
+        recommended: recLevel,
+        decided: decidedVal,
+        barangays: getCurrentTopBarangaysString(),
+        approver: official,
+        reason: formattedReason
+      });
+
+      closeDecisionDrawer();
+      renderDecisionLog();
+      showFeedbackToast(`Decision logged (${decidedVal}) by ${official}.`, 'success');
+    }
+
+    // =========================================================================
+    // 6. HEAVY RAIN DEMO SIMULATION TOGGLE
+    // =========================================================================
+    function toggleRainSimulation() {
+      isHeavyRainDemo = !isHeavyRainDemo;
+      const btn = document.getElementById('demoToggleBtn');
+      const lbl = document.getElementById('demoBtnLabel');
+
+      if (isHeavyRainDemo) {
+        btn.classList.add('active');
+        lbl.textContent = 'Reset to baseline demo';
+        checklistState[0].text = 'Raise CDRRMO alert status to Red (Forced Evacuation)';
+      } else {
+        btn.classList.remove('active');
+        lbl.textContent = 'Simulate heavy rain (demo)';
+        checklistState[0].text = 'Raise CDRRMO alert status to Orange';
+      }
+
+      renderSensorPanel();
+      renderForecastChart();
+      renderThreatIndex();
+      renderMapAndPanels();
+      renderRecommendationCard();
+      renderChecklist();
+    }
+
+    // =========================================================================
+    // 7. BOTTOM PANEL: DECISION LOG TABLE & CSV EXPORT
+    // =========================================================================
+    function getAlertPillClass(val) {
+      if (val === 'Red') return 'badge-red';
+      if (val === 'Orange') return 'badge-orange';
+      if (val === 'Yellow') return 'badge-yellow';
+      return 'badge-slate';
+    }
+
+    function renderDecisionLog() {
+      const query = document.getElementById('logSearchInput').value.toLowerCase().trim();
+      const filter = document.getElementById('logFilterSelect').value;
+      const tbody = document.getElementById('decisionLogBody');
+
+      const filtered = decisionLogs.filter(row => {
+        const matchesFilter = filter === 'All' || row.decided === filter || row.recommended === filter;
+        const matchesQuery =
+          row.barangays.toLowerCase().includes(query) ||
+          row.approver.toLowerCase().includes(query) ||
+          row.reason.toLowerCase().includes(query);
+        return matchesFilter && matchesQuery;
+      });
+
+      tbody.innerHTML = filtered.map(row => `
+        <tr>
+          <td style="white-space:nowrap; color:#cbd5e1;">${row.datetime}</td>
+          <td><span class="badge ${getAlertPillClass(row.recommended)}">${row.recommended}</span></td>
+          <td><span class="badge ${getAlertPillClass(row.decided)}">${row.decided}</span></td>
+          <td>${row.barangays}</td>
+          <td>${row.approver}</td>
+          <td style="color:#cbd5e1;">${row.reason}</td>
+        </tr>
+      `).join('');
+    }
+
+    function exportDecisionCsv() {
+      const headers = ['Date and time', 'Recommended', 'Decided', 'Barangays', 'Approver', 'Reason'];
+      const rows = decisionLogs.map(r => [
+        `"${r.datetime}"`,
+        `"${r.recommended}"`,
+        `"${r.decided}"`,
+        `"${r.barangays}"`,
+        `"${r.approver}"`,
+        `"${r.reason.replace(/"/g, '""')}"`
+      ].join(','));
+
+      const csvString = [headers.join(','), ...rows].join('\n');
+      const blob = new Blob([csvString], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'batangas_cdrrmo_decision_log.csv';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    // =========================================================================
+    // INITIALIZE DASHBOARD
+    // =========================================================================
+    renderSensorPanel();
+    renderForecastChart();
+    renderThreatIndex();
+    renderMapAndPanels();
+    renderRecommendationCard();
+    renderChecklist();
     renderDecisionLog();
-    showFeedback(`Decision saved to log (${actionLabel}: ${finalLevel}). Note: Public warning dissemination is executed by CDRRMO outside this system.`, 'success');
-  }
-
-  // --- BOTTOM PANEL: DECISION LOG & CSV EXPORT ---
-  function renderDecisionLog() {
-    const query = document.getElementById('logSearch').value.toLowerCase();
-    const filter = document.getElementById('logFilter').value;
-    const tbody = document.getElementById('decisionLogBody');
-
-    const filtered = decisionLog.filter(row => {
-      const matchesFilter = filter === 'ALL' || row.finalLevel === filter || row.recommended === filter;
-      const matchesQuery =
-        row.barangays.toLowerCase().includes(query) ||
-        row.official.toLowerCase().includes(query) ||
-        row.reason.toLowerCase().includes(query) ||
-        row.finalLevel.toLowerCase().includes(query);
-      return matchesFilter && matchesQuery;
-    });
-
-    tbody.innerHTML = filtered.map(row => `
-      <tr>
-        <td style="white-space:nowrap; font-family:monospace; font-size:12px;">${row.timestamp}</td>
-        <td><strong>${row.recommended}</strong></td>
-        <td><span class="sev-pill ${row.action === 'Approved' ? 'sev-low' : row.action === 'Modified' ? 'sev-moderate' : 'sev-critical'}">${row.action}</span></td>
-        <td><strong>${row.finalLevel}</strong></td>
-        <td>${row.barangays}</td>
-        <td>${row.official}</td>
-        <td>${row.reason}</td>
-      </tr>
-    `).join('');
-  }
-
-  function exportLogCSV() {
-    const headers = ['Timestamp (PST)', 'Recommended Alert', 'Action', 'Final Alert Level', 'Target Barangays', 'Official on Duty', 'Reason'];
-    const rows = decisionLog.map(r => [
-      `"${r.timestamp}"`,
-      `"${r.recommended}"`,
-      `"${r.action}"`,
-      `"${r.finalLevel}"`,
-      `"${r.barangays}"`,
-      `"${r.official}"`,
-      `"${r.reason.replace(/"/g, '""')}"`
-    ].join(','));
-
-    const csvContent = [headers.join(','), ...rows].join('\n');
-    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = 'batangas_cdrrmo_decision_log.csv';
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(url);
-  }
-
-  // --- INITIAL RENDER ---
-  renderRiverChart();
-  renderForecastPanel();
-  renderMapAndList();
-  renderDecisionLog();
-</script>
+  </script>
 </body>
 </html>
